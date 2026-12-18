@@ -1,4 +1,4 @@
-from perfectclone.mirror import asset_path, page_path, refs
+from perfectclone.mirror import _rewrite_external_urls, asset_path, ext_asset_path, page_path, refs
 
 BASE = "https://acme.com/"
 
@@ -57,3 +57,55 @@ def test_runtime_assets_with_relative_paths_and_queries_are_found():
         "https://acme.com/shaders/tear.js?v=e8e5ab2e", "https://acme.com/assets/shared/butterfly.bin?v=ae64facc",
         "https://acme.com/shaders/glass.js", "https://acme.com/shaders/glass.js?v=b45f0a07",
     }
+
+
+def test_srcset_without_space_after_comma_is_parsed():
+    html = '<img srcset="https://acme.com/a.jpg?w=512 512w,https://acme.com/b.jpg?w=1024 1024w">'
+    assert refs(html, BASE, "acme.com") == {"https://acme.com/a.jpg?w=512", "https://acme.com/b.jpg?w=1024"}
+
+
+def test_external_asset_path_and_refs(tmp_path):
+    site = tmp_path / "site"
+    site.mkdir()
+    p1, u1 = ext_asset_path(site, "https://cdn.example.com/images/hero.jpg?width=800")
+    p2, u2 = ext_asset_path(site, "https://cdn.example.com/images/hero.jpg?width=1440")
+    p3, u3 = ext_asset_path(site, "https://fonts.googleapis.com/css2?family=Inter", "text/css; charset=utf-8")
+    assert p1 != p2 and u1.startswith("/_ext/cdn.example.com/images/hero__q_") and u1.endswith(".jpg")
+    assert u2.endswith(".jpg") and u3.endswith(".css")
+    assert ext_asset_path(site, "https://cdn.example.com/%2e%2e/evil.js") == (None, None)
+
+    js = ('import "./chunk.mjs";'
+          'const imgs="https://cdn.example.com/a.jpg?w=1,https://cdn.example.com/b.jpg?w=2";'
+          'const cms=new URL("./x-chunk.framercms","https://cdn.example.com/modules/a/b/x.js").href.replace("/modules/","/cms/");'
+          'const tr="https://www.googletagmanager.com/gtm.js";')
+    found = refs(js, "https://cdn.example.com/sites/main.mjs", "acme.com", external=True)
+    assert found == {
+        "https://cdn.example.com/sites/chunk.mjs",
+        "https://cdn.example.com/a.jpg?w=1",
+        "https://cdn.example.com/b.jpg?w=2",
+        "https://cdn.example.com/modules/a/b/x.js",
+        "https://cdn.example.com/cms/a/b/x-chunk.framercms",
+    }
+
+
+def test_rewrite_external_urls_preserves_query_variants(tmp_path):
+    site = tmp_path / "site"
+    site.mkdir()
+    html_file = site / "index.html"
+    html_file.write_text(
+        '<img src="https://cdn.example.com/a.jpg?w=1&amp;h=2" '
+        'srcset="https://cdn.example.com/a.jpg?w=1&amp;h=2 1x,https://cdn.example.com/a.jpg 2x">'
+        '<a href="https://open.spotify.com/artist/123">Listen</a>'
+    )
+    js_file = site / "app.mjs"
+    js_file.write_text('const u=new URL("./c.framercms","https://cdn.example.com/modules/x/y.js").href;')
+    _rewrite_external_urls(site, {
+        "https://cdn.example.com/a.jpg?w=1&h=2": "/_ext/cdn.example.com/a__q_111.jpg",
+        "https://cdn.example.com/a.jpg": "/_ext/cdn.example.com/a.jpg",
+        "https://cdn.example.com/modules/x/y.js": "/_ext/cdn.example.com/modules/x/y.js",
+    })
+    out = html_file.read_text()
+    assert "/_ext/cdn.example.com/a__q_111.jpg" in out
+    assert "/_ext/cdn.example.com/a.jpg 2x" in out
+    assert "https://open.spotify.com/artist/123" in out
+    assert 'globalThis.location?.href||"http://localhost"' in js_file.read_text()

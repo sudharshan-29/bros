@@ -1,0 +1,1 @@
+self.onmessage=e=>{let o=e.data;fetch(o.path).then(e=>e.blob()).then(e=>createImageBitmap(e,{premultiplyAlpha:o.options.premultiplyAlpha?"premultiply":"none",colorSpaceConversion:o.options.colorSpaceConversion?"none":"default",imageOrientation:o.options.flipY?"flipY":"none"})).then(e=>{postMessage({imageBitmap:e},[e])}).catch(()=>{postMessage({})})},_N_E={};

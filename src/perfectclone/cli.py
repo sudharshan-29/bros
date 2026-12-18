@@ -23,11 +23,12 @@ def cmd_clone(a):
     pages, assets, external, skipped = crawl(
         a.url, max_pages=a.max_pages, respect_robots=not a.ignore_robots,
         extract_dir=out / "extract" if a.extract else None,
+        include_external=a.all_assets,
     )
     if not pages:
         sys.exit("No pages could be loaded." + (f" First problem: {skipped[0]}" if skipped else ""))
     print(f"Mirroring into {site}")
-    saved, fetched, failures = mirror(pages, assets, site)
+    saved, fetched, failures = mirror(pages, assets, site, all_assets=a.all_assets)
     localize(site, a.url)
     if a.strip_trackers:
         print("Removing trackers")
@@ -74,6 +75,8 @@ def main(argv=None):
     c.add_argument("--extract", action="store_true", help="also save each page's text, metadata and a full-page screenshot")
     c.add_argument("--keep-trackers", dest="strip_trackers", action="store_false", help="keep the original analytics/ad pixels")
     c.add_argument("--ignore-robots", action="store_true", help="crawl pages robots.txt disallows")
+    c.add_argument("--all-assets", action="store_true",
+                   help="also mirror third-party CDN assets (images, fonts, scripts, media) locally")
     c.set_defaults(fn=cmd_clone)
 
     s = sub.add_parser("serve", help="serve a clone locally")

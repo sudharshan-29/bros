@@ -4,8 +4,9 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
+.ruff_cache/
 .venv/
-# Clones made while developing
-*/site/
+current/
+orchestrated.nl/
+*.bak*
 */extract/
-manifest.json

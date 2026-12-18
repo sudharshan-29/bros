@@ -1,0 +1,63 @@
+{
+  "source": "https://openstatemusic.com/",
+  "pages": [
+    {
+      "url": "https://openstatemusic.com/",
+      "final_url": "https://openstatemusic.com/",
+      "status": 200,
+      "title": "OPENSTATE_"
+    }
+  ],
+  "assets_fetched": 308,
+  "failures": [
+    {
+      "url": "https://framerusercontent.com/sites/1gy76XuToStcUcdT3PsRhj/searchIndex-p3p2MJzVhRTZ.js",
+      "status": 403
+    },
+    {
+      "url": "https://framerusercontent.com/sites/1gy76XuToStcUcdT3PsRhj/searchIndex-GjmY8eVBirUQ.js",
+      "status": 403
+    },
+    {
+      "url": "https://your.cdn/video.mp4",
+      "error": "APIRequestContext.get: getaddrinfo ENOTFOUND your.cdn"
+    },
+    {
+      "url": "https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3",
+      "status": 403
+    }
+  ],
+  "skipped": [],
+  "external_hosts": [
+    "analytics.tiktok.com",
+    "app.framerstatic.com",
+    "challenges.cloudflare.com",
+    "connect.facebook.net",
+    "d21i0hc4hl3bvt.cloudfront.net",
+    "d3oyaxbt9vo0fg.cloudfront.net",
+    "embed.laylo.com",
+    "events.framer.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "framer.com",
+    "framerusercontent.com",
+    "googleads.g.doubleclick.net",
+    "i.ytimg.com",
+    "jnn-pa.googleapis.com",
+    "js-cdn.music.apple.com",
+    "laylo-public.s3.us-west-2.amazonaws.com",
+    "purecatamphetamine.github.io",
+    "rr1---sn-upj4pcxg-h55e.googlevideo.com",
+    "rr1---sn-upj4pcxg-h55s.googlevideo.com",
+    "rr2---sn-upj4pcxg-h55e.googlevideo.com",
+    "rr2---sn-upj4pcxg-h55l.googlevideo.com",
+    "static.doubleclick.net",
+    "us-assets.i.posthog.com",
+    "us.i.posthog.com",
+    "www.google-analytics.com",
+    "www.google.com",
+    "www.googletagmanager.com",
+    "www.gstatic.com",
+    "www.youtube.com"
+  ]
+}

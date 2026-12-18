@@ -1,9 +1,12 @@
 """Serve a clone locally the way a static host would."""
+import errno
 import functools
 import http.server
 import io
 import os
 import re
+import socket
+import threading
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -13,10 +16,15 @@ RANGE = re.compile(r"bytes=(\d*)-(\d*)$")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".rsc": "text/x-component"}
+    extensions_map = {
+        **http.server.SimpleHTTPRequestHandler.extensions_map,
+        ".rsc": "text/x-component",
+        ".framercms": "application/javascript",
+    }
 
     def end_headers(self):
         self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
     def send_head(self):
@@ -83,20 +91,40 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             super().log_message(fmt, *args)
 
 
+class _IPv6Server(http.server.ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+
 def serve(path, port=8000):
     site = site_dir(path)
     handler = functools.partial(Handler, directory=str(site.resolve()))
+    httpd4 = httpd6 = None
     for attempt in range(port, port + 20):
         try:
-            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", attempt), handler)
-            break
+            httpd4 = http.server.ThreadingHTTPServer(("127.0.0.1", attempt), handler)
         except OSError:
             continue
+        if socket.has_ipv6:
+            try:
+                httpd6 = _IPv6Server(("::1", attempt), handler)
+            except OSError as e:
+                if e.errno == errno.EADDRINUSE:
+                    httpd4.server_close()
+                    httpd4 = None
+                    continue
+                httpd6 = None
+        break
     else:
         raise SystemExit(f"No free port between {port} and {port + 19}.")
-    with httpd:
-        print(f"Serving {site} at http://localhost:{attempt}  (Ctrl+C to stop)")
+    with httpd4:
+        if httpd6:
+            threading.Thread(target=httpd6.serve_forever, daemon=True).start()
+        print(f"Serving {site} at http://localhost:{attempt}  (http://127.0.0.1:{attempt})  (Ctrl+C to stop)")
         try:
-            httpd.serve_forever()
+            httpd4.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            if httpd6:
+                httpd6.shutdown()
+                httpd6.server_close()

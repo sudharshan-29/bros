@@ -17,7 +17,7 @@ SIGNATURES = re.compile(
     r"|js\.hs-scripts\.com|js\.hs-analytics\.net|hs-banner"
     r"|analytics\.tiktok\.com|\bttq\.|bat\.bing\.com|\buetq\b"
     r"|static\.ads-twitter\.com|\btwq\(|redditstatic\.com/ads|\brdt\("
-    r"|static\.cloudflareinsights\.com|data-cf-beacon"
+    r"|static\.cloudflareinsights\.com|data-cf-beacon|events\.framer\.com"
     r"|cdn\.amplitude\.com|heapanalytics|fullstory\.com|\bFS\.identify|cdn\.lr-ingest|logrocket",
     re.I,
 )

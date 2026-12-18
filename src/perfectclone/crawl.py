@@ -70,7 +70,7 @@ def launch(pw, log=print):
     return pw.chromium.launch()
 
 
-def crawl(start, max_pages=200, respect_robots=True, extract_dir=None, log=print):
+def crawl(start, max_pages=200, respect_robots=True, extract_dir=None, include_external=False, log=print):
     """Visit same-site pages breadth-first. Returns (pages, asset_urls, external_hosts, skipped)."""
     host = host_of(start)
     first = page_key(start, host)
@@ -111,6 +111,13 @@ def crawl(start, max_pages=200, respect_robots=True, extract_dir=None, log=print
                 return
             if host_of(u) != host:
                 external.add(urlparse(u).netloc)
+                if include_external and resp.request.resource_type in ("stylesheet", "script", "font", "image", "media"):
+                    try:
+                        frame_url = resp.frame.url
+                    except Exception:
+                        frame_url = ""
+                    if frame_url.startswith("http") and host_of(frame_url) == host:
+                        assets.add(u)
             elif resp.request.resource_type != "document":
                 assets.add(u)
 
