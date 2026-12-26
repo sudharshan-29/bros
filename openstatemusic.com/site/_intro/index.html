@@ -1,154 +1,759 @@
-<!DOCTYPE html><html lang="en"><head><script id="orch-perf-opt">
-(function () {
-  var realDpr = window.devicePixelRatio || 1;
-  try {
-    Object.defineProperty(window, 'devicePixelRatio', {
-      configurable: true,
-      get: function () { return Math.min(realDpr, 1.25); }
-    });
-  } catch (e) {}
-
-  var paused = false;
-  var pendingRafs = [];
-  var realRaf = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = function (cb) {
-    if (paused) {
-      pendingRafs.push(cb);
-      return 0;
-    }
-    return realRaf(cb);
-  };
-
-  function getTarget(x, y) {
-    return document.querySelector('[data-hero-canvas] canvas') || document.elementFromPoint(x, y) || document.body;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BROS PRODUCTIONS</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #030304;
   }
-
-  window.addEventListener('message', function (ev) {
-    var d = ev.data;
-    if (!d) return;
-    if (d.type === 'orch-pause') {
-      paused = !!d.paused;
-      if (!paused && pendingRafs.length) {
-        var q = pendingRafs.splice(0, pendingRafs.length);
-        for (var i = 0; i < q.length; i++) realRaf(q[i]);
-      }
-    } else if (d.type === 'orch-mouse') {
-      var t = getTarget(d.x, d.y);
-      if (!t) return;
-      var mOpts = {
-        clientX: d.x, clientY: d.y, screenX: d.x, screenY: d.y,
-        bubbles: true, cancelable: true, view: window
-      };
-      var pOpts = {
-        clientX: d.x, clientY: d.y, screenX: d.x, screenY: d.y,
-        bubbles: true, cancelable: true, view: window,
-        pointerId: 1, isPrimary: true, pointerType: 'mouse'
-      };
-      if (d.ev === 'move') {
-        t.dispatchEvent(new PointerEvent('pointermove', pOpts));
-        t.dispatchEvent(new MouseEvent('mousemove', mOpts));
-      } else if (d.ev === 'down') {
-        t.dispatchEvent(new PointerEvent('pointerdown', pOpts));
-        t.dispatchEvent(new MouseEvent('mousedown', mOpts));
-      } else if (d.ev === 'up') {
-        t.dispatchEvent(new PointerEvent('pointerup', pOpts));
-        t.dispatchEvent(new MouseEvent('mouseup', mOpts));
-      } else if (d.ev === 'leave') {
-        document.documentElement.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
-        t.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
-      }
-    }
-  });
-})();
-</script>
-<meta charSet="utf-8" data-next-head=""/><title data-next-head="">Orchestrated — Immersive Motion Design</title><meta name="title" content="Orchestrated — Immersive Motion Design" data-next-head=""/><meta name="description" content="Joris van Raaij helps teams design motion that works: immersive motion design, motion direction, Rive animations and prototypes for agencies and brands." data-next-head=""/><link rel="canonical" href="https://orchestrated.nl/" data-next-head=""/><meta property="og:type" content="website" data-next-head=""/><meta property="og:url" content="https://orchestrated.nl/" data-next-head=""/><meta property="og:site_name" content="Orchestrated" data-next-head=""/><meta property="og:title" content="Orchestrated — Immersive Motion Design" data-next-head=""/><meta property="og:description" content="Joris van Raaij helps teams design motion that works: immersive motion design, motion direction, Rive animations and prototypes for agencies and brands." data-next-head=""/><meta property="og:image" content="https://orchestrated.nl/share.jpg" data-next-head=""/><meta property="og:image:type" content="image/jpeg" data-next-head=""/><meta property="og:image:width" content="1200" data-next-head=""/><meta property="og:image:height" content="630" data-next-head=""/><meta property="og:image:alt" content="The Orchestrated logo glowing above a moonlit rocky landscape, surrounded by particles" data-next-head=""/><meta name="twitter:card" content="summary_large_image" data-next-head=""/><meta name="twitter:title" content="Orchestrated — Immersive Motion Design" data-next-head=""/><meta name="twitter:description" content="Joris van Raaij helps teams design motion that works: immersive motion design, motion direction, Rive animations and prototypes for agencies and brands." data-next-head=""/><meta name="twitter:image" content="https://orchestrated.nl/share.jpg" data-next-head=""/><meta name="twitter:image:alt" content="The Orchestrated logo glowing above a moonlit rocky landscape, surrounded by particles" data-next-head=""/><meta name="theme-color" content="#0a0a0a" data-next-head=""/><script type="application/ld+json" data-next-head="">{"@context":"https://schema.org","@type":"Person","name":"Joris van Raaij","url":"https://orchestrated.nl/","image":"https://orchestrated.nl/share.jpg","jobTitle":"Motion Director","sameAs":["https://www.linkedin.com/in/jorisvanraaij/"],"worksFor":{"@type":"Organization","name":"Orchestrated"},"knowsAbout":["Motion design","Motion direction","Rive animation","WebGL","Prototyping"]}</script><meta name="viewport" content="width=device-width, initial-scale=1" data-next-head=""/><link rel="icon" href="/favicon.ico" type="image/x-icon" data-next-head=""/><link rel="apple-touch-icon" href="/apple-touch-icon.png" data-next-head=""/><link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" data-next-head=""/><script>if('scrollRestoration' in history){history.scrollRestoration='manual'}if(location.hash){history.replaceState(null,'',location.pathname+location.search)}window.scrollTo(0,0);</script><link data-next-font="" rel="preconnect" href="/" crossorigin="anonymous"/><link rel="preload" href="/_next/static/css/e619878a0ff0d347.css" as="style"/><link rel="stylesheet" href="/_next/static/css/e619878a0ff0d347.css" data-n-g=""/><link rel="preload" href="/_next/static/css/38b0a0a1c15f5d1b.css" as="style"/><link rel="stylesheet" href="/_next/static/css/38b0a0a1c15f5d1b.css" data-n-p=""/><noscript data-n-css=""></noscript><script defer="" nomodule="" src="/_next/static/chunks/polyfills-42372ed130431b0a.js"></script><script src="/_next/static/chunks/webpack-8128392e83a27654.js?v=bros2" defer=""></script><script src="/_next/static/chunks/framework-49c49e1486ae82fe.js" defer=""></script><script src="/_next/static/chunks/main-0c58a88e00920170.js" defer=""></script><script src="/_next/static/chunks/pages/_app-bb1228f0ad37fcd1.js" defer=""></script><script src="/_next/static/chunks/845-05bac3fe33fe6d34.js" defer=""></script><script src="/_next/static/chunks/pages/index-e4157458be781870.js" defer=""></script><script src="/_next/static/nJEoVA2dEL_r89SPMEQg-/_buildManifest.js" defer=""></script><script src="/_next/static/nJEoVA2dEL_r89SPMEQg-/_ssgManifest.js" defer=""></script>
-<style id="orch-intro-only">
-html, body {
-  height: 100% !important;
-  overflow: hidden !important;
-  margin: 0 !important;
-  background: #0a0a0a !important;
-}
-[class*="AboutSection_"],
-[class*="CollaborationsSection_"],
-[class*="CasesGallery_"],
-[class*="BottomSpacer_"],
-[data-content-veil],
-[data-cases-ground] {
-  display: none !important;
-}
-[class*="Hero_indicator"] {
-  cursor: pointer !important;
-  pointer-events: auto !important;
-}
-/* no-sound */
-.SitePreloader_soundLine__ARAWo,
-[class*="SitePreloader_soundLine"],
-[data-sound-slot],
-.snd-pill {
-  display: none !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-/* no-words */
-header[class*="Header_header"],
-[class*="Header_bar"],
-[data-play-reel],
-[class*="Hero_playReel"],
-[class*="Hero_cta"],
-[data-hero-words],
-[class*="Hero_description"],
-[class*="SitePreloader_loading"] {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-.SitePreloader_sitePreloader__G_koJ::after {
-  content: "Wait a moment";
-  position: fixed;
-  left: 0;
-  width: 100%;
-  top: calc(50% + 68px);
-  text-align: center;
-  padding-left: 0.14em;
-  box-sizing: border-box;
-  color: rgba(255, 255, 255, 0.72);
-  font-family: "Space Mono", Inter, monospace;
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  pointer-events: none;
-  white-space: nowrap;
-}
-[class*="ScrollIndicator_label"] {
-  font-size: 0 !important;
-}
-[class*="ScrollIndicator_label"]::after {
-  content: "Scroll to view";
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  color: hsla(0, 0%, 100%, 0.55);
-  white-space: nowrap;
-}
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 </style>
-</head><body><noscript><style>#__next > div { opacity: 1 !important; } [class*='SitePreloader_sitePreloader'] { display: none !important; } [data-hero-canvas] { background: #0a0a0a url(/share.jpg) center 42% / cover; }</style></noscript><div id="__next"><div style="opacity:0;position:relative"><a class="skip-link" href="#content">Skip to content</a><div class="CanvasContainer_clip__HIeKy" aria-hidden="true"><div class="CanvasContainer_canvasContainer__o7TdW" data-hero-canvas="true"></div></div><div class="SitePreloader_sitePreloader__G_koJ"><div class="SitePreloader_hidden__vaZ5T"><progress aria-label="Loading the site" aria-busy="true" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" value="0" max="100">0<!-- -->%</progress><p aria-live="polite">0%</p></div><div class="SitePreloader_logoFrame__OB1eJ" aria-hidden="true"><div class="SitePreloader_logo__uE1j6"><div class="SitePreloader_logoLayer__s4HxI" style="transform:translateY(40.00%) scale(0.55)"><div class="SitePreloader_logoLayer__s4HxI"><svg viewBox="0 0 59.4286 40" xmlns="http://www.w3.org/2000/svg"><path d="M14.8571 0H44.588C47.3149 0.0100343 49.5216 2.24768 49.5216 5.00042C49.5216 7.75316 51.7416 10.0008 54.4751 10.0008C57.2086 10.0008 59.4286 12.2418 59.4286 15.0013V24.9987C59.4286 27.7615 57.2119 29.9992 54.4751 29.9992C51.7382 29.9992 49.5216 27.7615 49.5216 24.9987V15.0013C49.5216 12.2385 47.305 10.0008 44.5681 10.0008H14.8571C12.1236 10.0008 9.90366 12.2385 9.90366 15.0013V24.9987C9.90366 27.7615 12.1236 29.9992 14.8571 29.9992H44.5681C47.305 29.9992 49.5216 32.2368 49.5216 34.9996C49.5216 37.7624 47.3149 39.99 44.588 40H14.8571C12.1236 40 9.90366 37.7624 9.90366 34.9996C9.90366 32.2368 7.68701 29.9992 4.95017 29.9992C2.21333 29.9992 0 27.7548 0 24.9954V14.9979C0 12.2351 2.21996 9.99749 4.95349 9.99749C7.68701 9.99749 9.90697 7.75985 9.90697 4.99707C9.90697 2.2343 12.1236 0 14.8571 0Z" fill="#ffffff"></path></svg></div></div></div></div><button class="SitePreloader_soundLine__ARAWo" type="button">Click to enable sound</button><div class="SitePreloader_loading__ZNtdw"><div class="Copy_sizeXs__fSPI_">Loading</div><div class="SitePreloader_progress__bzMVe Copy_sizeXl__gRL3h">0</div></div></div><header class="Header_header__qeMov"><div class="Header_bar__06oKw" data-header-bar="true"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 276 40" class="Header_logo__jCS9J" role="img" aria-label="Orchestrated"><path fill="#fff" d="M14.857 0h29.731c2.727.01 4.934 2.248 4.934 5 0 2.753 2.22 5 4.953 5s4.954 2.242 4.954 5.001V25c0 2.763-2.217 5-4.954 5s-4.953-2.237-4.953-5V15c0-2.762-2.217-5-4.954-5h-29.71c-2.734 0-4.954 2.238-4.954 5V25c0 2.763 2.22 5 4.953 5h29.711c2.737 0 4.954 2.238 4.954 5S47.315 39.99 44.588 40h-29.73c-2.734 0-4.954-2.238-4.954-5s-2.217-5-4.954-5S0 27.754 0 24.994v-9.997c0-2.763 2.22-5 4.953-5s4.954-2.238 4.954-5C9.907 2.233 12.124 0 14.857 0M88.34 33.59c-3.502 0-6.434-1.308-8.811-3.91-2.377-2.598-3.575-5.825-3.575-9.678s1.178-7.117 3.539-9.68c2.34-2.561 5.29-3.832 8.848-3.832s6.507 1.29 8.867 3.853c2.34 2.562 3.522 5.806 3.522 9.732s-1.178 7.06-3.558 9.642c-2.377 2.582-5.326 3.87-8.831 3.87zm6.416-6.177c1.678-1.916 2.525-4.333 2.525-7.226s-.83-5.531-2.506-7.52c-1.678-1.973-3.816-2.97-6.434-2.97s-4.757.997-6.396 2.97c-1.641 1.972-2.469 4.461-2.469 7.447s.83 5.346 2.49 7.282c1.658 1.937 3.78 2.913 6.342 2.913s4.773-.96 6.45-2.893zM104.166 33.222V14.345h3.171v2.452c.202-.407.46-.79.791-1.161.315-.351.921-.719 1.808-1.09q1.326-.525 3.098-.496h.516v3.28l-.367.037c-3.889-.093-5.842 1.77-5.842 5.62V33.22h-3.171zM116.417 30.77c-1.642-1.788-2.469-4.128-2.469-6.988s.831-5.253 2.489-7.077 3.797-2.728 6.415-2.728c2.082 0 3.889.61 5.382 1.844 1.493 1.235 2.377 2.82 2.619 4.757h-3.317c-.222-1.09-.775-1.99-1.642-2.711-.867-.719-1.917-1.07-3.115-1.07-1.585 0-2.876.626-3.889 1.86-1.013 1.255-1.513 2.93-1.513 5.016s.497 3.76 1.513 4.995c1.013 1.254 2.304 1.88 3.889 1.88q1.854 0 3.151-1.106c.868-.718 1.401-1.622 1.602-2.671h3.317c-.278 1.973-1.178 3.575-2.671 4.83q-2.269 1.88-5.475 1.88c-2.545 0-4.644-.904-6.286-2.712M133.957 33.222V6.788h3.244V16.87c.48-.774 1.235-1.476 2.248-2.102 1.013-.609 2.194-.92 3.558-.92 1.9 0 3.539.646 4.959 1.917q2.101 1.935 2.102 5.862v11.595h-3.43V21.905c-.02-1.602-.423-2.876-1.198-3.78-.791-.904-1.807-1.364-3.078-1.364q-2.27 0-3.704 1.771c-.977 1.198-1.457 2.764-1.457 4.72v9.974h-3.244zM155.351 31.011c-1.602-1.75-2.417-4.111-2.417-7.077s.811-5.29 2.417-7.097q2.403-2.71 6.415-2.71c2.674 0 4.793.996 6.306 2.968 1.512 1.99 2.211 4.552 2.082 7.67h-13.827v.036c0 1.808.497 3.244 1.493 4.333.996 1.09 2.34 1.642 4.019 1.642a5.6 5.6 0 0 0 3.005-.884c.94-.589 1.586-1.476 1.937-2.67h3.058c-.278 1.9-1.142 3.428-2.598 4.627-1.457 1.198-3.281 1.807-5.439 1.807-2.691 0-4.849-.884-6.451-2.635zm11.317-9.142c-.238-2.97-1.989-4.886-5.015-4.886-1.493 0-2.691.443-3.631 1.344-.94.903-1.456 2.082-1.586 3.538h10.232zM174.146 31.951c-1.513-1.125-2.324-2.71-2.417-4.773h3.171c.351 2.36 2.211 3.668 4.793 3.668s3.853-1.328 3.853-3.099c0-1.492-1.105-2.416-3.998-2.876-2.711-.407-4.608-1.09-5.661-2.046-1.069-.94-1.602-2.118-1.602-3.502 0-1.456.646-2.71 1.917-3.76 1.271-1.033 2.876-1.55 4.849-1.55s3.76.534 5.18 1.603c1.401 1.069 2.159 2.671 2.248 4.81h-3.059c-.238-2.397-1.678-3.595-4.296-3.595-.977 0-1.824.238-2.526.701-.718.46-1.069 1.07-1.069 1.824 0 1.437 1.347 2.34 4.019 2.728 2.671.387 4.554 1.013 5.676 1.916 1.126.904 1.679 2.159 1.679 3.74 0 1.732-.682 3.152-2.066 4.241q-2.075 1.659-5.144 1.658c-2.194 0-4.038-.572-5.547-1.694zM194.711 33.222c-1.456 0-2.635-.443-3.522-1.347-.903-.884-1.347-2.065-1.347-3.558V17.145h-2.913v-2.8h2.913V8.648h3.171v5.697h4.644v2.8h-4.644v10.563c0 1.824.662 2.562 2.34 2.562h2.377l-.036 2.949h-2.986zM200.031 33.222V14.345h3.171v2.452c.202-.407.46-.79.791-1.161.314-.351.92-.719 1.807-1.09q1.326-.525 3.098-.496h.517v3.28l-.368.037c-3.889-.093-5.842 1.77-5.842 5.62V33.22h-3.171zM212.06 32.044q-1.882-1.52-1.881-4.148c0-1.75.573-3.098 1.732-4.038 1.178-.94 2.893-1.493 5.144-1.695a52 52 0 0 0 1.953-.202c.423-.056.976-.185 1.641-.367 1.328-.351 1.953-1.033 1.953-1.99 0-.83-.351-1.512-1.069-2.025q-1.077-.775-2.711-.775c-1.344 0-2.396.331-3.171.997-.791.681-1.254 1.512-1.4 2.489l-3.393.036c.202-1.9.996-3.446 2.416-4.644 1.401-1.198 3.208-1.787 5.403-1.787s4.038.589 5.345 1.787q1.937 1.798 1.937 4.644V33.23h-3.357v-2.526c-1.512 1.937-3.522 2.893-6.047 2.893-1.751 0-3.264-.516-4.499-1.549zm8.775-2.562c1.162-.848 1.751-2.102 1.771-3.74l.036-2.212c-.811.573-2.433.96-4.886 1.162-2.747.238-4.111 1.255-4.111 3.022 0 1.768 1.437 2.893 3.41 2.986 1.363.056 2.618-.35 3.78-1.218M234.89 33.222c-1.457 0-2.635-.443-3.522-1.347-.904-.884-1.348-2.065-1.348-3.558V17.145h-2.912v-2.8h2.912V8.648h3.172v5.697h4.644v2.8h-4.644v10.563c0 1.824.662 2.562 2.34 2.562h2.376l-.036 2.949h-2.986zM240.927 31.011c-1.602-1.75-2.416-4.111-2.416-7.077s.811-5.29 2.416-7.097q2.404-2.71 6.415-2.71c2.675 0 4.793.996 6.306 2.968 1.513 1.99 2.211 4.552 2.082 7.67h-13.826v.036c0 1.808.496 3.244 1.492 4.333.997 1.09 2.341 1.642 4.019 1.642a5.6 5.6 0 0 0 3.006-.884c.94-.589 1.585-1.476 1.936-2.67h3.059c-.279 1.9-1.142 3.428-2.599 4.627-1.456 1.198-3.28 1.807-5.438 1.807-2.692 0-4.85-.884-6.452-2.635zm11.317-9.142c-.238-2.97-1.989-4.886-5.014-4.886-1.493 0-2.692.443-3.632 1.344-.94.903-1.456 2.082-1.585 3.538h10.231zM260.073 30.975c-1.715-1.771-2.582-4.128-2.582-7.077 0-2.95.831-5.29 2.469-7.077 1.642-1.771 3.652-2.655 5.992-2.655 2.876 0 5.18 1.327 6.342 3.244V6.788h3.135v26.434h-3.135v-2.876c-.46.867-1.255 1.622-2.377 2.287-1.125.682-2.416 1.013-3.853 1.013-2.287 0-4.276-.884-5.991-2.671m10.655-2.231q1.603-1.827 1.602-4.7c0-1.917-.533-3.668-1.602-4.96-1.069-1.29-2.469-1.936-4.22-1.936-1.659 0-3.006.61-4.038 1.844q-1.55 1.852-1.55 4.757c0 1.936.517 3.65 1.55 4.922s2.376 1.916 4.038 1.916 3.135-.608 4.22-1.843"></path></svg><nav aria-label="Site"><button class="Button_button__I0_Mb Header_creditsButton__wSwsu"><span><span data-hover-scale="true">Credits</span></span></button></nav></div></header><div data-sound-slot="true"></div><main><div><div class="Hero_hero__iDfzR"><h1 class="sr-only">Joris van Raaij — Motion Director at Orchestrated</h1><button aria-label="Play reel" data-logo-hit="true" class="Button_button__I0_Mb Hero_cta__Ayfay"><span class="Hero_playReel__of_bS" data-play-reel="true"><span class="Hero_playWord__1i4VH Copy_sizeXs__fSPI_">Play</span><span class="Hero_playIcon__4rKnD"><span class="Hero_playCircle___GIi7" data-play-circle="true"><svg viewBox="-0.6 -0.6 19.6 20.8" aria-hidden="true"><path d="M14.75 6.25 7.65 2.15C5.1.7 1.7 2.5 1.7 5.6v8.2c0 3.1 3.4 4.9 5.95 3.45l7.1-4.1c2.65-1.5 2.65-5.4 0-6.9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></span></span><span class="Hero_playWord__1i4VH Copy_sizeXs__fSPI_">Reel</span></span></button><div class="Hero_description__eqjJW" data-hero-words="true" aria-hidden="true"><div class="Hero_name__JyzsD"><div class="Copy_sizeXs__fSPI_">Orchestrated</div></div><div><div class="Copy_sizeXs__fSPI_">Immersive</div></div><div><div class="Copy_sizeXs__fSPI_">Motion</div></div><div><div class="Copy_sizeXs__fSPI_">Design</div></div></div><div class="Hero_indicator__VlBbK"><div class="ScrollIndicator_scrollIndicator__gH7s7" aria-hidden="true"><span class="ScrollIndicator_label__a8_hr">Scroll</span><canvas class="ScrollIndicator_wave__wXE8T" aria-hidden="true"></canvas></div></div></div><div style="height:100vh" aria-hidden="true"></div><div data-content-veil="true" style="display:none;opacity:0" aria-hidden="true"></div><section class="AboutSection_aboutSection__lXWa7" data-about-section="true" id="content" tabindex="-1"><h2 class="sr-only">About</h2><div class="AboutSection_copy__vGsy8"><p class="AboutSection_content__iWHE5">I’m Joris, a motion director based in the Netherlands. Through Orchestrated I design and direct motion for brands and agencies. From motion systems to immersive motion and Rive animations. I care about motion that works: not an afterthought, but the backbone of digital storytelling.</p></div></section><section class="CollaborationsSection_collaborations__F0W_j"><div class="CollaborationsSection_block__k_KI_"><h2 class="CollaborationsSection_eyebrow__F4lnt">Impactful collaborations</h2><p class="CollaborationsSection_text__KyuP5">I’ve had the chance to work with big and small<!-- --> <a class="CollaborationsSection_link__4Szt0" href="#clients" data-hover-panel="clients">brands</a> <!-- -->across the globe, on everything from motion systems to one-pagers and immersive experiences. And picked up a few<!-- --> <a class="CollaborationsSection_link__4Szt0" href="#awards" data-hover-panel="awards">awards</a> <!-- -->along the way.</p><p class="sr-only">Clients include <!-- -->BMW, Vast, Nike, Lucid, Moncler, Gucci, Koenigsegg, Porsche, Coach, Fortnite, Getty<!-- -->. Awards:<!-- --> <!-- -->Awwwards, FWA, CSS Design Awards, The Webby Awards, The Lovie Awards<!-- -->.</p></div></section><section class="CasesGallery_gallery__lWEsd"><h2 class="sr-only">Work</h2><canvas class="CasesGallery_ground__5Rmcq" aria-hidden="true" data-cases-ground="true"></canvas><canvas class="CasesGallery_canvas__FrUeP" aria-hidden="true"></canvas><article class="CasesGallery_case__tujJO" data-featured="true"><header class="CasesGallery_header__DzhFn" data-case-header="true"><span class="CasesGallery_client__zwgzM" data-client="true">Featured</span><h3 class="CasesGallery_title__zHYFF" data-title="true">Selected work</h3><p class="CasesGallery_description__pmOqD" data-description="true">A mix of recent work to showcase what I do. Check out the cases for more recordings and a little background on some projects.</p></header><div class="CasesGallery_grid__2SZ3d" data-gallery-grid="true"><figure class="CasesGallery_frame__V0_K6" style="--col-start:1;--col-end:8;--row:1;--ratio:1.7777777777777777;--shift:0" data-format="landscape" data-feature-index="0"><div class="CasesGallery_box__lD6yF" data-frame="true" data-depth="-0.3333333333333333"><div class="CasesGallery_inner__Omrab" data-inner="true"><video src="/assets/images/cases/vast/03endcardmoonrockonvaporgray16x9small-mv586vrl.mp4" data-src-mobile="/assets/images/cases/vast/03endcardmoonrockonvaporgray16x9mobile-mv5874vm.mp4" poster="/assets/images/cases/vast/03endcardmoonrockonvaporgray16x9medium-mv5872fy.webp" aria-label="Vast logo end card on a light grey background" aria-hidden="true" width="1920" height="1080" muted="" loop="" playsinline="" preload="none"></video><img class="CasesGallery_videoPoster__rBgWr" src="/assets/images/cases/vast/03endcardmoonrockonvaporgray16x9medium-mv5872fy.webp" alt="" aria-hidden="true" data-video-poster="true" decoding="async"/><button type="button" class="CasesGallery_videoToggle__cPlZi" data-video-toggle="f-0" aria-label="Pause video"></button></div><span class="CasesGallery_videoRingAnchor__11gEc" data-video-ring="f-0" aria-hidden="true"><span class="CasesGallery_videoRing__Rp0c8" data-ring="true"><svg class="CasesGallery_ringSvg__CnNBB" viewBox="0 0 48 48"><circle class="CasesGallery_ringTrack__vXJne" cx="24" cy="24" r="22.75"></circle><circle class="CasesGallery_ringProgress__aAbSD" cx="24" cy="24" r="22.75" data-progress="true"></circle></svg><span class="CasesGallery_pauseIcon__GAbCT"><span data-bar="true"></span><span data-bar="true"></span></span><span class="CasesGallery_playIcon__mFHci" data-play="true"><svg viewBox="0 0 12 14"><path d="M1.5 1.3v11.4c0 .5.5.8.9.5l9-5.7c.4-.3.4-.8 0-1.1l-9-5.6c-.4-.3-.9 0-.9.5Z"></path></svg></span></span></span><div class="CasesGallery_frameActionInside___TlAc" data-frame-action="inside"><button type="button" class="CaseToggle_toggle__FXTG0" aria-haspopup="dialog" aria-label="View case: Vast Motion Toolkit"><span class="CaseToggle_surface__V0y3V" data-glass-surface="true"><span class="CaseToggle_content__9hV9V" data-glass-content="true"><span class="CaseToggle_label__0g7X0" data-glass-label="true">View case</span><svg class="CaseToggle_icon__AkXwz" viewBox="0 0 10 10" aria-hidden="true" data-glass-icon="true"><path d="M1 5h8"></path><path d="M5 1v8"></path></svg></span></span></button></div></div><figcaption class="CasesGallery_caption__uP4n_" data-caption="true">Vast × Antinomy Studio — Vast Motion Toolkit</figcaption></figure><figure class="CasesGallery_frame__V0_K6" style="--col-start:9;--col-end:13;--row:1;--ratio:0.8;--shift:12" data-format="portrait" data-feature-index="1"><div class="CasesGallery_box__lD6yF" data-frame="true" data-depth="0.6666666666666666"><div class="CasesGallery_inner__Omrab" data-inner="true"><video src="/assets/images/cases/featured/extraexplainer01v0031x1-mvaztkix.rmvazu8fl.mp4" poster="/assets/images/cases/featured/extraexplainer01v0031x1-mvaztkix-frame-mvazxp8f.webp" aria-label="Extra.Email onboarding: tilted email cards labelled Needs action, Daily cleanup and Good to know" aria-hidden="true" width="1536" height="1920" muted="" loop="" playsinline="" preload="none"></video><img class="CasesGallery_videoPoster__rBgWr" src="/assets/images/cases/featured/extraexplainer01v0031x1-mvaztkix-frame-mvazxp8f.webp" alt="" aria-hidden="true" data-video-poster="true" decoding="async"/><button type="button" class="CasesGallery_videoToggle__cPlZi" data-video-toggle="f-1" aria-label="Pause video"></button></div><span class="CasesGallery_videoRingAnchor__11gEc" data-video-ring="f-1" aria-hidden="true"><span class="CasesGallery_videoRing__Rp0c8" data-ring="true"><svg class="CasesGallery_ringSvg__CnNBB" viewBox="0 0 48 48"><circle class="CasesGallery_ringTrack__vXJne" cx="24" cy="24" r="22.75"></circle><circle class="CasesGallery_ringProgress__aAbSD" cx="24" cy="24" r="22.75" data-progress="true"></circle></svg><span class="CasesGallery_pauseIcon__GAbCT"><span data-bar="true"></span><span data-bar="true"></span></span><span class="CasesGallery_playIcon__mFHci" data-play="true"><svg viewBox="0 0 12 14"><path d="M1.5 1.3v11.4c0 .5.5.8.9.5l9-5.7c.4-.3.4-.8 0-1.1l-9-5.6c-.4-.3-.9 0-.9.5Z"></path></svg></span></span></span></div><figcaption class="CasesGallery_caption__uP4n_" data-caption="true">Extra.Email — Onboarding video</figcaption></figure><figure class="CasesGallery_frame__V0_K6" style="--col-start:5;--col-end:13;--row:2;--ratio:1.7777777777777777;--shift:0" data-format="landscape" data-feature-index="2"><div class="CasesGallery_box__lD6yF" data-frame="true" data-depth="-0.5"><div class="CasesGallery_inner__Omrab" data-inner="true"><video src="/assets/images/cases/persepolis/02persepolistumbeditfull-mv6s6xal.mp4" data-src-mobile="/assets/images/cases/persepolis/02persepolistumbeditfullmobile-mv6s6zyc.mp4" poster="/assets/images/cases/persepolis/02persepolistumbeditfirstframehigh-mv6s73mi.webp" aria-label="“Gate of All Nations” chapter: the reconstructed gateway with its guardian statues" aria-hidden="true" width="1920" height="1080" muted="" loop="" playsinline="" preload="none"></video><img class="CasesGallery_videoPoster__rBgWr" src="/assets/images/cases/persepolis/02persepolistumbeditfirstframehigh-mv6s73mi.webp" alt="" aria-hidden="true" data-video-poster="true" decoding="async"/><button type="button" class="CasesGallery_videoToggle__cPlZi" data-video-toggle="f-2" aria-label="Pause video"></button></div><span class="CasesGallery_videoRingAnchor__11gEc" data-video-ring="f-2" aria-hidden="true"><span class="CasesGallery_videoRing__Rp0c8" data-ring="true"><svg class="CasesGallery_ringSvg__CnNBB" viewBox="0 0 48 48"><circle class="CasesGallery_ringTrack__vXJne" cx="24" cy="24" r="22.75"></circle><circle class="CasesGallery_ringProgress__aAbSD" cx="24" cy="24" r="22.75" data-progress="true"></circle></svg><span class="CasesGallery_pauseIcon__GAbCT"><span data-bar="true"></span><span data-bar="true"></span></span><span class="CasesGallery_playIcon__mFHci" data-play="true"><svg viewBox="0 0 12 14"><path d="M1.5 1.3v11.4c0 .5.5.8.9.5l9-5.7c.4-.3.4-.8 0-1.1l-9-5.6c-.4-.3-.9 0-.9.5Z"></path></svg></span></span></span><div class="CasesGallery_frameActionInside___TlAc" data-frame-action="inside"><button type="button" class="CaseToggle_toggle__FXTG0" aria-haspopup="dialog" aria-label="View case: Persepolis Reimagined"><span class="CaseToggle_surface__V0y3V" data-glass-surface="true"><span class="CaseToggle_content__9hV9V" data-glass-content="true"><span class="CaseToggle_label__0g7X0" data-glass-label="true">View case</span><svg class="CaseToggle_icon__AkXwz" viewBox="0 0 10 10" aria-hidden="true" data-glass-icon="true"><path d="M1 5h8"></path><path d="M5 1v8"></path></svg></span></span></button></div></div><figcaption class="CasesGallery_caption__uP4n_" data-caption="true">Getty × Monks — Persepolis Reimagined</figcaption></figure><figure class="CasesGallery_frame__V0_K6" style="--col-start:1;--col-end:9;--row:3;--ratio:1.7777777777777777;--shift:0" data-format="landscape" data-feature-index="3"><div class="CasesGallery_box__lD6yF" data-frame="true" data-depth="-0.5"><div class="CasesGallery_inner__Omrab" data-inner="true"><img src="/assets/images/cases/new-case/coach01-mvwhd2e1.webp" alt="The Pleasure Pursuit landing page: the title over a painted open mouth on pink, Coach × Tom Wesselmann" width="1920" height="1080" loading="lazy" decoding="async"/></div><div class="CasesGallery_frameActionInside___TlAc" data-frame-action="inside"><button type="button" class="CaseToggle_toggle__FXTG0" aria-haspopup="dialog" aria-label="View case: The Pleasure Pursuit"><span class="CaseToggle_surface__V0y3V" data-glass-surface="true"><span class="CaseToggle_content__9hV9V" data-glass-content="true"><span class="CaseToggle_label__0g7X0" data-glass-label="true">View case</span><svg class="CaseToggle_icon__AkXwz" viewBox="0 0 10 10" aria-hidden="true" data-glass-icon="true"><path d="M1 5h8"></path><path d="M5 1v8"></path></svg></span></span></button></div></div><figcaption class="CasesGallery_caption__uP4n_" data-caption="true">Coach × Monks — The Pleasure Pursuit</figcaption></figure><figure class="CasesGallery_frame__V0_K6" style="--col-start:2;--col-end:9;--row:4;--ratio:1.7777777777777777;--shift:8" data-format="landscape" data-feature-index="4"><div class="CasesGallery_box__lD6yF" data-frame="true" data-depth="-0.3333333333333333"><div class="CasesGallery_inner__Omrab" data-inner="true"><video src="/assets/images/cases/mugler/muglerclip02small-mv59uygw.mp4" data-src-mobile="/assets/images/cases/mugler/muglerclip02mobile-mv59v1e5.mp4" poster="/assets/images/cases/mugler/muglerclip02-mv59v5yb.webp" aria-label="Choosing between Chaos and Order, the chrome figure in a blue spotlight" aria-hidden="true" width="1920" height="1080" muted="" loop="" playsinline="" preload="none"></video><img class="CasesGallery_videoPoster__rBgWr" src="/assets/images/cases/mugler/muglerclip02-mv59v5yb.webp" alt="" aria-hidden="true" data-video-poster="true" decoding="async"/><button type="button" class="CasesGallery_videoToggle__cPlZi" data-video-toggle="f-4" aria-label="Pause video"></button></div><span class="CasesGallery_videoRingAnchor__11gEc" data-video-ring="f-4" aria-hidden="true"><span class="CasesGallery_videoRing__Rp0c8" data-ring="true"><svg class="CasesGallery_ringSvg__CnNBB" viewBox="0 0 48 48"><circle class="CasesGallery_ringTrack__vXJne" cx="24" cy="24" r="22.75"></circle><circle class="CasesGallery_ringProgress__aAbSD" cx="24" cy="24" r="22.75" data-progress="true"></circle></svg><span class="CasesGallery_pauseIcon__GAbCT"><span data-bar="true"></span><span data-bar="true"></span></span><span class="CasesGallery_playIcon__mFHci" data-play="true"><svg viewBox="0 0 12 14"><path d="M1.5 1.3v11.4c0 .5.5.8.9.5l9-5.7c.4-.3.4-.8 0-1.1l-9-5.6c-.4-.3-.9 0-.9.5Z"></path></svg></span></span></span><div class="CasesGallery_frameActionInside___TlAc" data-frame-action="inside"><button type="button" class="CaseToggle_toggle__FXTG0" aria-haspopup="dialog" aria-label="View case: We are all Angel"><span class="CaseToggle_surface__V0y3V" data-glass-surface="true"><span class="CaseToggle_content__9hV9V" data-glass-content="true"><span class="CaseToggle_label__0g7X0" data-glass-label="true">View case</span><svg class="CaseToggle_icon__AkXwz" viewBox="0 0 10 10" aria-hidden="true" data-glass-icon="true"><path d="M1 5h8"></path><path d="M5 1v8"></path></svg></span></span></button></div></div><figcaption class="CasesGallery_caption__uP4n_" data-caption="true">Mugler × Monks — We are all Angel</figcaption></figure><figure class="CasesGallery_frame__V0_K6" style="--col-start:10;--col-end:13;--row:4;--ratio:0.6;--shift:0" data-format="tall" data-feature-index="5"><div class="CasesGallery_box__lD6yF" data-frame="true" data-depth="0.6666666666666666"><div class="CasesGallery_inner__Omrab" data-inner="true"><video src="/assets/images/cases/year-of-greta/gretashotmobile01-mv5arxes.mp4" data-src-mobile="/assets/images/cases/year-of-greta/gretashotmobile01mobile-mv5as6hq.mp4" poster="/assets/images/cases/year-of-greta/gretashotmobile01medium-mv5as3rc.webp" aria-label="Mobile view of the landing page: the statue with an Explore button" aria-hidden="true" width="1152" height="1920" muted="" loop="" playsinline="" preload="none"></video><img class="CasesGallery_videoPoster__rBgWr" src="/assets/images/cases/year-of-greta/gretashotmobile01medium-mv5as3rc.webp" alt="" aria-hidden="true" data-video-poster="true" decoding="async"/><button type="button" class="CasesGallery_videoToggle__cPlZi" data-video-toggle="f-5" aria-label="Pause video"></button></div><span class="CasesGallery_videoRingAnchor__11gEc" data-video-ring="f-5" aria-hidden="true"><span class="CasesGallery_videoRing__Rp0c8" data-ring="true"><svg class="CasesGallery_ringSvg__CnNBB" viewBox="0 0 48 48"><circle class="CasesGallery_ringTrack__vXJne" cx="24" cy="24" r="22.75"></circle><circle class="CasesGallery_ringProgress__aAbSD" cx="24" cy="24" r="22.75" data-progress="true"></circle></svg><span class="CasesGallery_pauseIcon__GAbCT"><span data-bar="true"></span><span data-bar="true"></span></span><span class="CasesGallery_playIcon__mFHci" data-play="true"><svg viewBox="0 0 12 14"><path d="M1.5 1.3v11.4c0 .5.5.8.9.5l9-5.7c.4-.3.4-.8 0-1.1l-9-5.6c-.4-.3-.9 0-.9.5Z"></path></svg></span></span></span><div class="CasesGallery_frameActionInside___TlAc" data-frame-action="inside"><button type="button" class="CaseToggle_toggle__FXTG0" aria-haspopup="dialog" aria-label="View case: Year of Greta"><span class="CaseToggle_surface__V0y3V" data-glass-surface="true"><span class="CaseToggle_content__9hV9V" data-glass-content="true"><span class="CaseToggle_label__0g7X0" data-glass-label="true">View case</span><svg class="CaseToggle_icon__AkXwz" viewBox="0 0 10 10" aria-hidden="true" data-glass-icon="true"><path d="M1 5h8"></path><path d="M5 1v8"></path></svg></span></span></button></div></div><figcaption class="CasesGallery_caption__uP4n_" data-caption="true">Superhero Cheesecake — Year of Greta</figcaption></figure></div></article><div class="CasesGallery_more__HoJKk" hidden=""><button type="button" class="CasesGallery_moreButton__eLHag"><span class="CasesGallery_moreSurface__GtDg_"><span class="CasesGallery_moreContent__YtCjw"><span class="CasesGallery_moreDot__AagCm" aria-hidden="true"></span><span class="CasesGallery_moreLabel__ozVfE Copy_sizeXs__fSPI_">Show more work</span></span></span></button></div></section><section class="BottomSpacer_bottomSpacer__7maK8"><div class="BottomSpacer_motionBlock__bM_dN"><h2 class="BottomSpacer_eyebrow__QTSQN">Working together</h2><p class="BottomSpacer_text__Ancpu">Orchestrated is built around one idea: motion should be a core part of the production process. It’s a powerful tool that can solve as many problems as it can create. Getting it right isn’t the animator’s job alone. Nor should it be a last-minute task for a developer: everyone involved should be <!-- -->Motion<!-- --> <!-- -->Minded<span class="BottomSpacer_tm__JL0ul">™</span> from the start. And I help teams get there.</p></div><div class="BottomSpacer_handsOnBlock__587of"><p class="BottomSpacer_text__Ancpu">Other times I’m hands-on: directing motion inside your team, building motion mockups and Rive animations, or making tangible prototypes so you can try an idea before it’s built.</p><div class="BottomSpacer_buttonWrap__JhwBg"><button class="Button_button__I0_Mb CopyEmailButton_copyEmailButton__UIuji"><span class="CopyEmailButton_surface__lBLIK"><span class="CopyEmailButton_content__Lwo_a"><svg class="CopyEmailButton_icon__iJIte" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g><g><g transform="translate(25.95 29.15) rotate(0)"><rect x="-4.9" y="-14.7" width="9.8" height="14.7" rx="2.1" fill="currentColor" fill-opacity="0" stroke="currentColor" stroke-width="0.9"></rect></g></g><g><g transform="translate(22.35 33.5) rotate(0)"><rect x="-5.35" y="-14.9" width="10.7" height="14.9" rx="2.4" fill="currentColor"></rect></g></g></g></svg><span class="CopyEmailButton_labels__9NHvc"><span class="CopyEmailButton_label__3NCIV Copy_sizeXs__fSPI_">Copy email address</span><span class="CopyEmailButton_copiedLabel__Aphxl Copy_sizeXs__fSPI_">Email address copied!</span></span></span></span><span class="sr-only" aria-live="polite"></span></button></div></div><div class="BottomSpacer_contactBlock__707jO" data-sound-footer-play="true"><div class="BottomSpacer_introCard__I5w52"><div class="BottomSpacer_photo__qPBVJ"><div class="BottomSpacer_photoFrame__ZQ8J5" data-sound-cloth="true"><div class="BottomSpacer_photoInner__UKwq6"><img src="/assets/images/portrait.webp" alt="Portrait of Joris" width="360" height="450"/></div></div></div><div class="BottomSpacer_services__iGZAB"><h3 class="BottomSpacer_eyebrow__QTSQN">What I do</h3><ul class="BottomSpacer_servicesList__Tu2Ht"><li>Motion direction</li><li>Motion systems &amp; guidelines</li><li>Immersive &amp; interactive motion</li><li>Rive animation</li><li>Tangible prototypes</li></ul><p class="BottomSpacer_background__iYLSZ">13 years in motion, with agencies like Monks and Superhero Cheesecake, now independently through Orchestrated.</p></div></div><div class="BottomSpacer_contactText__uDnPV"><h2 class="BottomSpacer_eyebrow__QTSQN">Get in touch</h2><div class="BottomSpacer_contactEmailWrap__dtSzM"><button type="button" class="BottomSpacer_contactEmail__Bfq5Y" aria-label="Copy e-mail address" data-hover-panel="copy"></button></div><div class="BottomSpacer_contactMeta__LVnFQ"><span class="sr-only" aria-live="polite"></span><a class="BottomSpacer_linkedIn__LJ9Mx" data-hover-scale="true" href="https://www.linkedin.com/in/jorisvanraaij/" target="_blank" rel="noopener noreferrer"><span class="BottomSpacer_linkedInLabel__gO17E">LinkedIn<svg class="BottomSpacer_arrow__4pIvK" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"></path></svg></span></a></div></div></div><footer class="BottomSpacer_legal__hKz5I"><span>© <!-- -->2026</span><span>KvK <!-- -->70202796</span><span>BTW <!-- -->NL002261720B43</span></footer></section></div></main></div></div><script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"locale":"en","locales":["en","nl"],"translation":{"general":{"skeleton":"","title":"Orchestrated — Immersive Motion Design","description":"Joris van Raaij helps teams design motion that works: immersive motion design, motion direction, Rive animations and prototypes for agencies and brands."}}},"__N_SSG":true},"page":"/","query":{},"buildId":"nJEoVA2dEL_r89SPMEQg-","isFallback":false,"gsp":true,"scriptLoader":[]}</script>
-<script>
-(function(){
-  var sent=false;
-  function check(){
-    if(sent)return;
-    var p=document.querySelector('.SitePreloader_sitePreloader__G_koJ');
-    var c=document.querySelector('[data-hero-canvas] canvas');
-    if(c && !p){
-      sent=true;
-      try{window.parent.postMessage({type:'orch-intro-ready'},'*');}catch(e){}
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+// ---------------------------------------------------------------------------
+// High-FPS WebGL renderer & lightweight half-float bloom composer
+// ---------------------------------------------------------------------------
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: "high-performance",
+  stencil: false,
+});
+// Cap DPR at 1.5x for huge fillrate savings while keeping 2.4K logo textures razor-sharp
+const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+renderer.setPixelRatio(dpr);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x030304);
+
+const camera = new THREE.PerspectiveCamera(
+  34,
+  window.innerWidth / Math.max(window.innerHeight, 1),
+  0.1,
+  60
+);
+camera.position.set(0, 0, 8.2);
+
+// Disable heavy 8x MSAA on the HalfFloat RT (2.4K alpha textures are already silky AA)
+const composer = new EffectComposer(
+  renderer,
+  new THREE.WebGLRenderTarget(
+    Math.floor(window.innerWidth * dpr),
+    Math.floor(window.innerHeight * dpr),
+    { type: THREE.HalfFloatType }
+  )
+);
+composer.setPixelRatio(dpr);
+composer.setSize(window.innerWidth, window.innerHeight);
+composer.addPass(new RenderPass(scene, camera));
+// Half-resolution bloom looks identical (soft blur) and runs ~4x faster
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(Math.max(1, window.innerWidth >> 1), Math.max(1, window.innerHeight >> 1)),
+  0.30,
+  0.52,
+  0.86
+);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
+// ---------------------------------------------------------------------------
+// Smooth 512x512 dithered radial glow texture (zero 8-bit dark banding)
+// ---------------------------------------------------------------------------
+function createGlowTexture(stops) {
+  const size = 512;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(size / 2, size / 2, 1, size / 2, size / 2, size / 2);
+  for (const [offset, color] of stops) g.addColorStop(offset, color);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  // Subtle +/- 0.5 LSB dither prevents circular color banding on obsidian walls
+  const imgData = ctx.getImageData(0, 0, size, size);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] > 2) {
+      const n = (Math.random() - 0.5) * 1.4;
+      d[i] = Math.min(255, Math.max(0, d[i] + n));
+      d[i + 1] = Math.min(255, Math.max(0, d[i + 1] + n));
+      d[i + 2] = Math.min(255, Math.max(0, d[i + 2] + n));
     }
   }
-  var t=setInterval(function(){check();if(sent)clearInterval(t);},120);
-  setTimeout(function(){if(!sent){sent=true;try{window.parent.postMessage({type:'orch-intro-ready'},'*');}catch(e){}}clearInterval(t);},12000);
-})();
+  ctx.putImageData(imgData, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// ---------------------------------------------------------------------------
+// 2.4K smooth anti-aliased logo textures & silky 3D relief stack
+// ---------------------------------------------------------------------------
+const LOGO_W = 5.6;
+const LOGO_ASPECT = 2400 / 1276; // matches assets/bros_logo_alpha.png
+const LOGO_H = LOGO_W / LOGO_ASPECT;
+const EXTRUSION_DEPTH = 0.085;
+const SLICE_COUNT = 6; // lightweight depth stack (big FPS win over 28 PBR layers)
+
+let assetsReady = false;
+let sceneStartTime = null;
+const manager = new THREE.LoadingManager();
+manager.onLoad = () => {
+  assetsReady = true;
+  if (sceneStartTime === null) sceneStartTime = clock.elapsedTime;
+};
+
+const texLoader = new THREE.TextureLoader(manager);
+const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+
+function setupTex(tex, colorSpace) {
+  tex.colorSpace = colorSpace;
+  tex.anisotropy = maxAniso;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  return tex;
+}
+
+const alphaTex = setupTex(texLoader.load("./assets/bros_logo_alpha.png"), THREE.NoColorSpace);
+const shadowTex = setupTex(texLoader.load("./assets/bros_logo_shadow.png"), THREE.NoColorSpace);
+const normalTex = setupTex(texLoader.load("./assets/bros_logo_normal.png"), THREE.NoColorSpace);
+const roughTex = setupTex(texLoader.load("./assets/bros_logo_roughness.png"), THREE.NoColorSpace);
+roughTex.wrapS = THREE.RepeatWrapping;
+roughTex.wrapT = THREE.RepeatWrapping;
+roughTex.repeat.set(3, 1.6);
+
+const wallGrainTex = setupTex(texLoader.load("./assets/wall_grain.png"), THREE.SRGBColorSpace);
+wallGrainTex.wrapS = THREE.RepeatWrapping;
+wallGrainTex.wrapT = THREE.RepeatWrapping;
+wallGrainTex.repeat.set(4, 2.5);
+
+// Subtle cool dark studio ambient so unlit letter silhouettes read softly as rich pewter
+scene.add(new THREE.AmbientLight(0x2e3038, 1.18));
+const subtleFrontFill = new THREE.DirectionalLight(0x888d99, 0.36);
+subtleFrontFill.position.set(0.25, 1.25, 5.5);
+scene.add(subtleFrontFill);
+
+// Deep obsidian matte studio wall behind the logo (lightweight Lambert shading)
+const wallGeo = new THREE.PlaneGeometry(36, 22);
+const wallMat = new THREE.MeshLambertMaterial({
+  color: 0x050506,
+  map: wallGrainTex,
+});
+const wallMesh = new THREE.Mesh(wallGeo, wallMat);
+wallMesh.position.set(0, 0, -0.22);
+wallMesh.renderOrder = -2;
+scene.add(wallMesh);
+
+// Smooth Gaussian-blurred penumbra drop shadow on the dark wall
+const logoGeo = new THREE.PlaneGeometry(LOGO_W, LOGO_H);
+const shadowMat = new THREE.MeshBasicMaterial({
+  color: 0x000000,
+  alphaMap: shadowTex,
+  transparent: true,
+  opacity: 0.72,
+  depthWrite: false,
+});
+const wallShadow = new THREE.Mesh(logoGeo, shadowMat);
+wallShadow.position.set(0, -0.04, -0.205);
+wallShadow.scale.set(1.018, 1.018, 1);
+wallShadow.renderOrder = -1;
+scene.add(wallShadow);
+
+// Subtle warm bronze pool on the obsidian wall right behind the bulb
+const wallGlowMat = new THREE.SpriteMaterial({
+  map: createGlowTexture([
+    [0.0, "rgba(255,205,120,0.16)"],
+    [0.34, "rgba(165,118,52,0.06)"],
+    [0.72, "rgba(55,38,16,0.015)"],
+    [1.0, "rgba(0,0,0,0)"],
+  ]),
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  opacity: 0.0,
+});
+const wallGlowSprite = new THREE.Sprite(wallGlowMat);
+wallGlowSprite.position.set(0, 0, -0.19);
+wallGlowSprite.scale.set(3.2, 2.7, 1);
+wallGlowSprite.renderOrder = 0;
+scene.add(wallGlowSprite);
+
+// 3D Logo Relief Group — strict back-to-front transparent compositing = ZERO jagged edges!
+const logoGroup = new THREE.Group();
+scene.add(logoGroup);
+
+for (let i = SLICE_COUNT; i >= 1; i--) {
+  const frac = i / SLICE_COUNT;
+  const z = -frac * EXTRUSION_DEPTH;
+  const shade = 1.0 - frac * 0.62;
+  const sliceColor = new THREE.Color(0xc2a676).multiplyScalar(shade * 0.72);
+  // Lightweight Lambert extrusion (no normalMap/roughnessMap) keeps 60-120fps silky
+  const sliceMat = new THREE.MeshLambertMaterial({
+    color: sliceColor,
+    alphaMap: alphaTex,
+    transparent: true,
+    depthWrite: false,
+  });
+  const sliceMesh = new THREE.Mesh(logoGeo, sliceMat);
+  sliceMesh.position.z = z;
+  sliceMesh.renderOrder = 1 + (SLICE_COUNT - i);
+  logoGroup.add(sliceMesh);
+}
+
+// Primary front metallic face: silky anodized champagne-gold with razor-smooth AA edges
+const frontMat = new THREE.MeshPhysicalMaterial({
+  color: 0xe6d6b8,
+  metalness: 0.56,
+  roughness: 0.96,
+  roughnessMap: roughTex,
+  normalMap: normalTex,
+  normalScale: new THREE.Vector2(1.75, 1.75),
+  clearcoat: 0.28,
+  clearcoatRoughness: 0.22,
+  alphaMap: alphaTex,
+  transparent: true,
+  depthWrite: false,
+  emissive: 0x2c1d09,
+  emissiveIntensity: 0.0,
+});
+const frontMesh = new THREE.Mesh(logoGeo, frontMat);
+frontMesh.position.z = 0;
+frontMesh.renderOrder = SLICE_COUNT + 2;
+logoGroup.add(frontMesh);
+
+// ---------------------------------------------------------------------------
+// High-Detail Hanging Vintage Edison Lightbulb + Dynamic Pivoting Cord
+// ---------------------------------------------------------------------------
+// Shared physical pendulum pivot above the frame (cord + bulb rigidly joined in one frame)
+const PIVOT_X = 0.0;
+const PIVOT_Y = 5.4;
+const PIVOT_Z = 0.62;
+const BULB_SCALE = 1.18;
+const CORD_LENGTH = 4.72; // constant real wire length (zero stretching!)
+
+const pendulumPivot = new THREE.Group();
+pendulumPivot.position.set(PIVOT_X, PIVOT_Y, PIVOT_Z);
+scene.add(pendulumPivot);
+
+// Procedural woven braided vintage cloth-cord textures (instant, zero fetch)
+function createBraidedCordTextures() {
+  const size = 128;
+  const colCanvas = document.createElement("canvas");
+  colCanvas.width = size;
+  colCanvas.height = size;
+  const cCtx = colCanvas.getContext("2d");
+
+  const bmpCanvas = document.createElement("canvas");
+  bmpCanvas.width = size;
+  bmpCanvas.height = size;
+  const bCtx = bmpCanvas.getContext("2d");
+
+  const cImg = cCtx.createImageData(size, size);
+  const bImg = bCtx.createImageData(size, size);
+  const twoPi = Math.PI * 2;
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const v = y / size;
+      // Crisscross herringbone diagonal braided weave
+      const w1 = Math.sin((u * 4.0 + v * 6.0) * twoPi);
+      const w2 = Math.sin((u * 4.0 - v * 6.0) * twoPi);
+      const strand = Math.max(w1, w2);
+      const ridge = 0.5 + 0.5 * strand;
+      // Tiny alternating fiber variation so threads read tactile under warm light
+      const fiber = Math.sin((u * 24.0 + v * 36.0) * twoPi) * 0.08;
+      const h = Math.max(0, Math.min(1, ridge * 0.85 + 0.1 + fiber));
+      const idx = (y * size + x) * 4;
+      // Charcoal-slate vintage fabric base catching subtle warm bronze highlight
+      const shade = 34 + h * 76;
+      cImg.data[idx] = shade * 1.04;
+      cImg.data[idx + 1] = shade * 1.0;
+      cImg.data[idx + 2] = shade * 0.96;
+      cImg.data[idx + 3] = 255;
+
+      const bVal = Math.round(h * 255);
+      bImg.data[idx] = bVal;
+      bImg.data[idx + 1] = bVal;
+      bImg.data[idx + 2] = bVal;
+      bImg.data[idx + 3] = 255;
+    }
+  }
+  cCtx.putImageData(cImg, 0, 0);
+  bCtx.putImageData(bImg, 0, 0);
+
+  const colorTex = new THREE.CanvasTexture(colCanvas);
+  colorTex.colorSpace = THREE.SRGBColorSpace;
+  colorTex.wrapS = THREE.RepeatWrapping;
+  colorTex.wrapT = THREE.RepeatWrapping;
+  colorTex.repeat.set(2, 58);
+  colorTex.anisotropy = maxAniso;
+
+  const bumpTex = new THREE.CanvasTexture(bmpCanvas);
+  bumpTex.colorSpace = THREE.NoColorSpace;
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.RepeatWrapping;
+  bumpTex.repeat.set(2, 58);
+  bumpTex.anisotropy = maxAniso;
+
+  return { colorTex, bumpTex };
+}
+
+const cordTextures = createBraidedCordTextures();
+
+// Woven vintage cloth cord built with 16 vertical segments for subtle natural whip flex
+const cordGeo = new THREE.CylinderGeometry(0.019, 0.019, CORD_LENGTH, 20, 16, false);
+cordGeo.translate(0, -CORD_LENGTH / 2, 0);
+// Store rest X positions so subtle mid-cord flex keeps both endpoints locked at (0,0) and (0,-L)
+const cordPosAttr = cordGeo.attributes.position;
+const cordRestX = new Float32Array(cordPosAttr.count);
+const cordFrac = new Float32Array(cordPosAttr.count);
+for (let i = 0; i < cordPosAttr.count; i++) {
+  cordRestX[i] = cordPosAttr.getX(i);
+  cordFrac[i] = Math.max(0, Math.min(1, -cordPosAttr.getY(i) / CORD_LENGTH));
+}
+const cordMat = new THREE.MeshStandardMaterial({
+  map: cordTextures.colorTex,
+  bumpMap: cordTextures.bumpTex,
+  bumpScale: 0.022,
+  roughness: 0.84,
+  metalness: 0.14,
+});
+const cordMesh = new THREE.Mesh(cordGeo, cordMat);
+cordMesh.renderOrder = 35;
+pendulumPivot.add(cordMesh);
+
+// Bulb mounted directly inside pendulumPivot at exact tip of the cord (0, -CORD_LENGTH, 0)
+const bulbGroup = new THREE.Group();
+bulbGroup.position.set(0, -CORD_LENGTH, 0);
+bulbGroup.scale.setScalar(BULB_SCALE);
+pendulumPivot.add(bulbGroup);
+
+// Tiny machined brass crimp ferrule seated cleanly around the cord end
+const ferruleGeo = new THREE.CylinderGeometry(0.024, 0.026, 0.036, 28);
+const ferruleMat = new THREE.MeshStandardMaterial({
+  color: 0xb69c6d,
+  metalness: 0.92,
+  roughness: 0.24,
+});
+const ferruleMesh = new THREE.Mesh(ferruleGeo, ferruleMat);
+ferruleMesh.position.y = 0.008; // slightly overlaps cord tip (y=0) -> zero gap at any angle!
+ferruleMesh.renderOrder = 36;
+bulbGroup.add(ferruleMesh);
+
+// 1) Matte rubber strain-relief boot where cord enters the socket
+const bootProfile = [
+  new THREE.Vector2(0.002, 0.01),
+  new THREE.Vector2(0.019, 0.01),
+  new THREE.Vector2(0.024, -0.016),
+  new THREE.Vector2(0.036, -0.032),
+  new THREE.Vector2(0.044, -0.045),
+];
+const bootGeo = new THREE.LatheGeometry(bootProfile, 40);
+const bootMat = new THREE.MeshStandardMaterial({
+  color: 0x1e1f22,
+  roughness: 0.78,
+  metalness: 0.15,
+});
+const bootMesh = new THREE.Mesh(bootGeo, bootMat);
+bootMesh.renderOrder = 36;
+bulbGroup.add(bootMesh);
+
+// 2) Precision-machined metallic E27 screw cap with smooth sinusoidal threads
+const capPts = [];
+capPts.push(new THREE.Vector2(0.044, -0.042));
+capPts.push(new THREE.Vector2(0.068, -0.052));
+capPts.push(new THREE.Vector2(0.072, -0.066));
+// Smooth 4-turn screw thread contour
+const threadSteps = 32;
+for (let i = 0; i <= threadSteps; i++) {
+  const f = i / threadSteps;
+  const y = -0.066 - f * 0.105;
+  const r = 0.071 + Math.sin(f * Math.PI * 8.0) * 0.0055 + f * 0.006;
+  capPts.push(new THREE.Vector2(r, y));
+}
+capPts.push(new THREE.Vector2(0.084, -0.186));
+capPts.push(new THREE.Vector2(0.082, -0.208));
+capPts.push(new THREE.Vector2(0.072, -0.214));
+
+const capGeo = new THREE.LatheGeometry(capPts, 64);
+const capMat = new THREE.MeshStandardMaterial({
+  color: 0xa8a196,
+  metalness: 0.92,
+  roughness: 0.24,
+});
+const capMesh = new THREE.Mesh(capGeo, capMat);
+capMesh.renderOrder = 36;
+bulbGroup.add(capMesh);
+
+// Subtle dark brass collar band separating cap & glass neck
+const collarGeo = new THREE.CylinderGeometry(0.083, 0.079, 0.018, 48);
+const collarMat = new THREE.MeshStandardMaterial({
+  color: 0x3b352c,
+  metalness: 0.85,
+  roughness: 0.35,
+});
+const collarMesh = new THREE.Mesh(collarGeo, collarMat);
+collarMesh.position.y = -0.206;
+collarMesh.renderOrder = 36;
+bulbGroup.add(collarMesh);
+
+// 3) Smooth internal glass support stem + thin metallic lead wires
+const stemMat = new THREE.MeshPhysicalMaterial({
+  color: 0xdccaa4,
+  roughness: 0.15,
+  metalness: 0.1,
+  transparent: true,
+  opacity: 0.52,
+  depthWrite: false,
+});
+const stemMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.19, 20), stemMat);
+stemMesh.position.y = -0.295;
+stemMesh.renderOrder = 37;
+bulbGroup.add(stemMesh);
+
+const leadMat = new THREE.MeshStandardMaterial({ color: 0x8f7c58, metalness: 0.9, roughness: 0.25 });
+for (const side of [-1, 1]) {
+  const leadCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(side * 0.011, -0.21, 0),
+    new THREE.Vector3(side * 0.022, -0.34, 0),
+    new THREE.Vector3(side * 0.056, -0.425, 0),
+  ]);
+  const leadMesh = new THREE.Mesh(new THREE.TubeGeometry(leadCurve, 16, 0.004, 8, false), leadMat);
+  leadMesh.renderOrder = 38;
+  bulbGroup.add(leadMesh);
+}
+
+// 4) Real glowing double-arch tungsten Edison filament inside the glass
+const FILAMENT_Y = -0.445;
+const filamentPts = [
+  new THREE.Vector3(-0.056, -0.425, 0.002),
+  new THREE.Vector3(-0.062, -0.465, 0.012),
+  new THREE.Vector3(-0.032, -0.492, 0.016),
+  new THREE.Vector3(0.0, -0.452, 0.008),
+  new THREE.Vector3(0.032, -0.492, -0.012),
+  new THREE.Vector3(0.062, -0.465, -0.008),
+  new THREE.Vector3(0.056, -0.425, -0.002),
+];
+const filamentCurve = new THREE.CatmullRomCurve3(filamentPts);
+const filamentMat = new THREE.MeshBasicMaterial({
+  color: new THREE.Color(2.4, 2.15, 1.55),
+});
+const filamentMesh = new THREE.Mesh(
+  new THREE.TubeGeometry(filamentCurve, 48, 0.0085, 12, false),
+  filamentMat
+);
+filamentMesh.renderOrder = 39;
+bulbGroup.add(filamentMesh);
+
+// Tiny soft inner tungsten heat scatter sphere (translucent so filament coil reads sharply!)
+const innerHeatMat = new THREE.SpriteMaterial({
+  map: createGlowTexture([
+    [0.0, "rgba(255,250,228,0.88)"],
+    [0.25, "rgba(255,212,126,0.48)"],
+    [0.6, "rgba(255,154,48,0.12)"],
+    [1.0, "rgba(0,0,0,0)"],
+  ]),
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  opacity: 0.0,
+});
+const innerHeatSprite = new THREE.Sprite(innerHeatMat);
+innerHeatSprite.position.set(0, FILAMENT_Y - 0.005, 0.01);
+innerHeatSprite.scale.set(0.32, 0.34, 1);
+innerHeatSprite.renderOrder = 38;
+bulbGroup.add(innerHeatSprite);
+
+// 5) High-resolution Spline-profile pear glass bulb with custom Fresnel GLSL optics
+const bulbSpline = new THREE.SplineCurve([
+  new THREE.Vector2(0.074, -0.205),
+  new THREE.Vector2(0.078, -0.242),
+  new THREE.Vector2(0.095, -0.285),
+  new THREE.Vector2(0.132, -0.332),
+  new THREE.Vector2(0.178, -0.388),
+  new THREE.Vector2(0.202, -0.452),
+  new THREE.Vector2(0.194, -0.518),
+  new THREE.Vector2(0.158, -0.576),
+  new THREE.Vector2(0.098, -0.618),
+  new THREE.Vector2(0.042, -0.638),
+  new THREE.Vector2(0.001, -0.644),
+]);
+const bulbGeo = new THREE.LatheGeometry(bulbSpline.getPoints(44), 72);
+const bulbGlassMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  side: THREE.FrontSide,
+  uniforms: {
+    uIll: { value: 0.0 },
+    uLightDir: { value: new THREE.Vector3(-0.45, 0.65, 0.6).normalize() },
+  },
+  vertexShader: `
+    varying vec3 vNormalV;
+    varying vec3 vViewPos;
+    varying vec3 vLocalPos;
+    void main() {
+      vLocalPos = position;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vViewPos = -mv.xyz;
+      vNormalV = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    uniform float uIll;
+    uniform vec3 uLightDir;
+    varying vec3 vNormalV;
+    varying vec3 vViewPos;
+    varying vec3 vLocalPos;
+    void main() {
+      vec3 N = normalize(vNormalV);
+      vec3 V = normalize(vViewPos);
+      float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+      float fresnel = pow(1.0 - ndv, 2.35);
+
+      // Vertical warmth: hotter amber-cream near lower bulb globe, cooler clear neck at top
+      float globeMask = smoothstep(-0.22, -0.42, vLocalPos.y);
+      float neckFade = smoothstep(-0.20, -0.32, vLocalPos.y);
+
+      // Rich translucent amber-gold interior (does NOT clip flat white across whole bulb!)
+      vec3 coldGlass = vec3(0.28, 0.27, 0.26);
+      vec3 warmCore = vec3(1.0, 0.78, 0.40);
+      vec3 rimGold = vec3(1.18, 0.96, 0.62);
+
+      vec3 bodyCol = mix(coldGlass * 0.45, warmCore * (0.28 + 0.52 * globeMask), clamp(uIll, 0.0, 1.2));
+
+      // Crisp curved blown-glass studio specular reflection streaks
+      vec3 H = normalize(uLightDir + V);
+      float spec1 = pow(max(dot(N, H), 0.0), 46.0) * 0.85 * neckFade;
+      vec3 H2 = normalize(vec3(0.55, 0.35, 0.75) + V);
+      float spec2 = pow(max(dot(N, H2), 0.0), 28.0) * 0.32 * neckFade;
+
+      vec3 col = bodyCol + rimGold * fresnel * (0.22 + uIll * 0.88) + vec3(1.0, 0.96, 0.86) * (spec1 + spec2);
+      float alpha = clamp(0.18 + uIll * (0.22 + 0.22 * globeMask) + fresnel * 0.55 + spec1 * 0.6, 0.0, 0.94);
+
+      gl_FragColor = vec4(col, alpha);
+    }
+  `,
+});
+const bulbGlass = new THREE.Mesh(bulbGeo, bulbGlassMat);
+bulbGlass.renderOrder = 40;
+bulbGroup.add(bulbGlass);
+
+// Delicate outer warm halo around the glass globe (restrained so the bulb glass reads crisply)
+const coronaMat = new THREE.SpriteMaterial({
+  map: createGlowTexture([
+    [0.0, "rgba(255,244,210,0.62)"],
+    [0.24, "rgba(255,204,116,0.30)"],
+    [0.56, "rgba(255,152,48,0.08)"],
+    [1.0, "rgba(0,0,0,0)"],
+  ]),
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  opacity: 0.0,
+});
+const coronaSprite = new THREE.Sprite(coronaMat);
+coronaSprite.position.set(0, FILAMENT_Y, -0.02);
+coronaSprite.scale.set(0.95, 0.95, 1);
+coronaSprite.renderOrder = 34;
+bulbGroup.add(coronaSprite);
+
+const outerGlowMat = new THREE.SpriteMaterial({
+  map: createGlowTexture([
+    [0.0, "rgba(255,212,132,0.24)"],
+    [0.36, "rgba(255,162,64,0.08)"],
+    [0.72, "rgba(155,88,24,0.015)"],
+    [1.0, "rgba(0,0,0,0)"],
+  ]),
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  opacity: 0.0,
+});
+const outerGlowSprite = new THREE.Sprite(outerGlowMat);
+outerGlowSprite.position.set(0, FILAMENT_Y, -0.04);
+outerGlowSprite.scale.set(2.25, 2.25, 1);
+outerGlowSprite.renderOrder = 33;
+bulbGroup.add(outerGlowSprite);
+
+// ---------------------------------------------------------------------------
+// Primary tungsten illumination lights (2 lights for lighter per-fragment cost)
+// ---------------------------------------------------------------------------
+const keyLight = new THREE.PointLight(0xffd792, 0, 12.0, 1.55);
+scene.add(keyLight);
+
+const socketLight = new THREE.PointLight(0xffd896, 0, 3.8, 1.75);
+scene.add(socketLight);
+
+// ---------------------------------------------------------------------------
+// Autonomous pendulum motion (hover effect disabled for now)
+// ---------------------------------------------------------------------------
+let isPaused = false;
+let readyPosted = false;
+
+const filWorld = new THREE.Vector3();
+const sockWorld = new THREE.Vector3();
+const clock = new THREE.Clock();
+
+window.addEventListener("message", (ev) => {
+  const d = ev.data;
+  if (d && typeof d === "object" && d.type === "orch-pause") {
+    isPaused = !!d.paused;
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Responsive camera framing
+// ---------------------------------------------------------------------------
+function fitCameraToViewport() {
+  const w = window.innerWidth;
+  const h = Math.max(window.innerHeight, 1);
+  const aspect = w / h;
+  camera.aspect = aspect;
+  const vFov = THREE.MathUtils.degToRad(camera.fov);
+  const tanHalfV = Math.tan(vFov / 2);
+  const fillW = aspect < 1.1 ? 0.86 : aspect < 1.5 ? 0.78 : 0.72;
+  const distForW = (LOGO_W / fillW) / (2 * tanHalfV * aspect);
+  const distForH = (LOGO_H / 0.62) / (2 * tanHalfV);
+  camera.position.z = Math.max(7.2, Math.max(distForW, distForH));
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+  bloomPass.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
+}
+
+fitCameraToViewport();
+window.addEventListener("resize", fitCameraToViewport);
+
+// ---------------------------------------------------------------------------
+// Cinematic ignition curve (dim silhouette -> warm flicker -> full glow)
+// ---------------------------------------------------------------------------
+function getIgnition(t) {
+  if (t < 0.24) return 0.03;
+  if (t < 0.36) return 0.38;
+  if (t < 0.48) return 0.07;
+  if (t < 0.58) return 0.72;
+  if (t < 0.66) return 0.28;
+  if (t < 1.15) {
+    const p = (t - 0.66) / (1.15 - 0.66);
+    return 0.28 + 0.72 * (p * p * (3 - 2 * p));
+  }
+  return 1.0 + Math.sin(t * 14.5) * 0.016 + Math.sin(t * 6.3) * 0.012;
+}
+
+// ---------------------------------------------------------------------------
+// Animation loop
+// ---------------------------------------------------------------------------
+function animate() {
+  if (isPaused) {
+    clock.getDelta();
+    return;
+  }
+  clock.getDelta();
+  const rawT = clock.elapsedTime;
+  const t = sceneStartTime !== null ? Math.max(0, rawT - sceneStartTime) : 0;
+
+  // True rigid-pivot gravity pendulum swing (cord + ferrule + socket + bulb move AS ONE!)
+  // Positive rotation.z rotates (0, -L, 0) to (+L*sin θ, -L*cos θ, 0) -> RIGHT (+X)
+  const omega = 1.15;
+  const phase = t * omega - 0.65;
+  const swingAngle = Math.sin(phase) * 0.40;
+  const angularVel = Math.cos(phase); // peaks at bottom center, zero at turnaround peaks
+
+  const dropEase = 1 - Math.pow(1 - Math.min(t / 1.0, 1.0), 3);
+  pendulumPivot.position.y = PIVOT_Y + (1 - dropEase) * 0.85;
+  pendulumPivot.rotation.z = swingAngle;
+
+  // Subtle realistic mid-cord fabric bow/whip trailing angular velocity
+  // Both endpoints (frac=0 top pivot, frac=1 brass ferrule) remain STRICTLY pinned at x=0!
+  const bowAmp = -angularVel * 0.055;
+  for (let i = 0; i < cordPosAttr.count; i++) {
+    const f = cordFrac[i];
+    const curveOffset = Math.sin(f * Math.PI) * bowAmp;
+    cordPosAttr.setX(i, cordRestX[i] + curveOffset);
+  }
+  cordPosAttr.needsUpdate = true;
+
+  // Subtle natural secondary bulb lag right inside the cord joint (max ±2.4°, zero kink!)
+  bulbGroup.rotation.z = -angularVel * 0.042;
+  pendulumPivot.updateMatrixWorld(true);
+
+  // Exact world-space filament & socket positions locked 100% to the rotated bulb
+  filWorld.set(0, FILAMENT_Y, 0);
+  bulbGroup.localToWorld(filWorld);
+
+  sockWorld.set(0, -0.14, 0.22);
+  bulbGroup.localToWorld(sockWorld);
+
+  const ill = getIgnition(t);
+
+  keyLight.position.set(filWorld.x, filWorld.y + 0.04, 0.88);
+  keyLight.intensity = ill * 9.8;
+
+  socketLight.position.copy(sockWorld);
+  socketLight.intensity = ill * 1.75;
+
+  // Update blown-glass Fresnel shader & crisp tungsten filament glow
+  bulbGlassMat.uniforms.uIll.value = ill;
+  const fBoost = 0.25 + ill * 1.95;
+  filamentMat.color.setRGB(fBoost * 1.25, fBoost * 1.06, fBoost * 0.72);
+  innerHeatMat.opacity = Math.max(0, (ill - 0.04) * 0.88);
+  coronaMat.opacity = Math.max(0, (ill - 0.06) * 0.68);
+  outerGlowMat.opacity = Math.max(0, (ill - 0.08) * 0.42);
+  wallGlowSprite.position.set(filWorld.x, filWorld.y, -0.19);
+  wallGlowMat.opacity = Math.max(0, (ill - 0.08) * 0.38);
+  frontMat.emissiveIntensity = Math.max(0, (ill - 0.1) * 0.02);
+
+  wallShadow.position.x = -filWorld.x * 0.055;
+  wallShadow.position.y = -0.02 - filWorld.y * 0.04;
+  shadowMat.opacity = 0.45 + ill * 0.35;
+
+  composer.render();
+
+  if (!readyPosted && assetsReady) {
+    readyPosted = true;
+    try {
+      window.parent.postMessage({ type: "orch-intro-ready" }, "*");
+    } catch {}
+  }
+}
+
+renderer.setAnimationLoop(animate);
 </script>
-</body></html>
+</body>
+</html>
