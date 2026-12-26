@@ -11,7 +11,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #030304;
+    background: #06080e;
   }
   canvas {
     display: block;
@@ -31,30 +31,26 @@
 <body>
 <script type="module">
 import * as THREE from "three";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 // ---------------------------------------------------------------------------
-// High-FPS WebGL renderer & lightweight half-float bloom composer
+// Razor-sharp native Retina WebGL renderer (NO blur/bloom post-processing!)
 // ---------------------------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
   powerPreference: "high-performance",
   stencil: false,
 });
-// Cap DPR at 1.5x for huge fillrate savings while keeping 2.4K logo textures razor-sharp
-const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+// Full native Retina DPI (up to 2x) — effortlessly fast without EffectComposer/Bloom!
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
 renderer.setPixelRatio(dpr);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.12;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x030304);
+scene.background = new THREE.Color(0x06080e);
 
 const camera = new THREE.PerspectiveCamera(
   34,
@@ -63,28 +59,6 @@ const camera = new THREE.PerspectiveCamera(
   60
 );
 camera.position.set(0, 0, 8.2);
-
-// Disable heavy 8x MSAA on the HalfFloat RT (2.4K alpha textures are already silky AA)
-const composer = new EffectComposer(
-  renderer,
-  new THREE.WebGLRenderTarget(
-    Math.floor(window.innerWidth * dpr),
-    Math.floor(window.innerHeight * dpr),
-    { type: THREE.HalfFloatType }
-  )
-);
-composer.setPixelRatio(dpr);
-composer.setSize(window.innerWidth, window.innerHeight);
-composer.addPass(new RenderPass(scene, camera));
-// Half-resolution bloom looks identical (soft blur) and runs ~4x faster
-const bloomPass = new UnrealBloomPass(
-  new THREE.Vector2(Math.max(1, window.innerWidth >> 1), Math.max(1, window.innerHeight >> 1)),
-  0.30,
-  0.52,
-  0.86
-);
-composer.addPass(bloomPass);
-composer.addPass(new OutputPass());
 
 // ---------------------------------------------------------------------------
 // Smooth 512x512 dithered radial glow texture (zero 8-bit dark banding)
@@ -137,7 +111,7 @@ manager.onLoad = () => {
 };
 
 const texLoader = new THREE.TextureLoader(manager);
-const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
 function setupTex(tex, colorSpace) {
   tex.colorSpace = colorSpace;
@@ -161,16 +135,16 @@ wallGrainTex.wrapS = THREE.RepeatWrapping;
 wallGrainTex.wrapT = THREE.RepeatWrapping;
 wallGrainTex.repeat.set(4, 2.5);
 
-// Subtle cool dark studio ambient so unlit letter silhouettes read softly as rich pewter
-scene.add(new THREE.AmbientLight(0x2e3038, 1.18));
-const subtleFrontFill = new THREE.DirectionalLight(0x888d99, 0.36);
+// Cool midnight-navy studio ambient (bros-current-main palette) so unlit letters read rich slate-blue
+scene.add(new THREE.AmbientLight(0x283a5e, 1.35));
+const subtleFrontFill = new THREE.DirectionalLight(0x94c2f4, 0.34);
 subtleFrontFill.position.set(0.25, 1.25, 5.5);
 scene.add(subtleFrontFill);
 
-// Deep obsidian matte studio wall behind the logo (lightweight Lambert shading)
+// Deep midnight-navy matte studio wall behind the logo (matching bros-current-main --bg / intro-bg)
 const wallGeo = new THREE.PlaneGeometry(36, 22);
 const wallMat = new THREE.MeshLambertMaterial({
-  color: 0x050506,
+  color: 0x0b1222,
   map: wallGrainTex,
 });
 const wallMesh = new THREE.Mesh(wallGeo, wallMat);
@@ -178,13 +152,32 @@ wallMesh.position.set(0, 0, -0.22);
 wallMesh.renderOrder = -2;
 scene.add(wallMesh);
 
-// Smooth Gaussian-blurred penumbra drop shadow on the dark wall
+// Subtle radial navy studio backdrop glow matching bros-current-main .intro-bg (#101a30 -> #04060b)
+const navyPoolMat = new THREE.SpriteMaterial({
+  map: createGlowTexture([
+    [0.0, "rgba(28,52,96,0.42)"],
+    [0.45, "rgba(16,26,48,0.22)"],
+    [0.82, "rgba(6,8,14,0.04)"],
+    [1.0, "rgba(0,0,0,0)"],
+  ]),
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  opacity: 0.9,
+});
+const navyPoolSprite = new THREE.Sprite(navyPoolMat);
+navyPoolSprite.position.set(0, 0, -0.21);
+navyPoolSprite.scale.set(11.5, 7.6, 1);
+navyPoolSprite.renderOrder = -1;
+scene.add(navyPoolSprite);
+
+// Smooth Gaussian-blurred penumbra drop shadow on the dark navy wall
 const logoGeo = new THREE.PlaneGeometry(LOGO_W, LOGO_H);
 const shadowMat = new THREE.MeshBasicMaterial({
-  color: 0x000000,
+  color: 0x020408,
   alphaMap: shadowTex,
   transparent: true,
-  opacity: 0.72,
+  opacity: 0.78,
   depthWrite: false,
 });
 const wallShadow = new THREE.Mesh(logoGeo, shadowMat);
@@ -241,7 +234,7 @@ const frontMat = new THREE.MeshPhysicalMaterial({
   roughness: 0.96,
   roughnessMap: roughTex,
   normalMap: normalTex,
-  normalScale: new THREE.Vector2(1.75, 1.75),
+  normalScale: new THREE.Vector2(2.0, 2.0),
   clearcoat: 0.28,
   clearcoatRoughness: 0.22,
   alphaMap: alphaTex,
@@ -652,9 +645,8 @@ function fitCameraToViewport() {
   const distForH = (LOGO_H / 0.62) / (2 * tanHalfV);
   camera.position.z = Math.max(7.2, Math.max(distForW, distForH));
   camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(w, h);
-  composer.setSize(w, h);
-  bloomPass.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
 }
 
 fitCameraToViewport();
@@ -743,7 +735,8 @@ function animate() {
   wallShadow.position.y = -0.02 - filWorld.y * 0.04;
   shadowMat.opacity = 0.45 + ill * 0.35;
 
-  composer.render();
+  // Direct native MSAA render — zero screen-space blur, maximum Retina sharpness
+  renderer.render(scene, camera);
 
   if (!readyPosted && assetsReady) {
     readyPosted = true;
