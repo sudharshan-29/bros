@@ -235,8 +235,7 @@
     var wrap = document.createElement('div');
     wrap.id = 'bros-about-para';
     wrap.innerHTML =
-      '<p class="bap-lead">One creative house. Four complementary disciplines. A shared belief that great work begins with a vision.</p>' +
-      '<p class="bap-body">Led by Lakshith Anand, BROS Companies brings creativity and commerce together in Chennai. We combine authentic storytelling, brand growth, design and production to help ideas become work that people remember.</p>' +
+      '<p class="bap-body">One creative house led by Lakshith Anand in Chennai \u2014 uniting film production, digital marketing, custom apparel, and precision print so brands are remembered.</p>' +
       '<a class="bap-link" href="#bros-team">Meet the people behind BROS \u2192</a>';
     var headingWrap = col.firstElementChild;
     if (headingWrap && headingWrap.nextSibling) {

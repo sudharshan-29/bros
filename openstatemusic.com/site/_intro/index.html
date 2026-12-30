@@ -405,80 +405,88 @@ capPts.push(new THREE.Vector2(0.072, -0.214));
 
 const capGeo = new THREE.LatheGeometry(capPts, 64);
 const capMat = new THREE.MeshStandardMaterial({
-  color: 0xa8a196,
-  metalness: 0.92,
-  roughness: 0.24,
+  color: 0xa4895c,
+  metalness: 0.90,
+  roughness: 0.26,
 });
 const capMesh = new THREE.Mesh(capGeo, capMat);
 capMesh.renderOrder = 36;
 bulbGroup.add(capMesh);
 
-// Subtle dark brass collar band separating cap & glass neck
-const collarGeo = new THREE.CylinderGeometry(0.083, 0.079, 0.018, 48);
+// Dark bakelite/brass insulator ring separating screw cap & glass neck
+const collarGeo = new THREE.CylinderGeometry(0.081, 0.077, 0.022, 48);
 const collarMat = new THREE.MeshStandardMaterial({
-  color: 0x3b352c,
-  metalness: 0.85,
-  roughness: 0.35,
+  color: 0x1b1815,
+  metalness: 0.35,
+  roughness: 0.48,
 });
 const collarMesh = new THREE.Mesh(collarGeo, collarMat);
-collarMesh.position.y = -0.206;
+collarMesh.position.y = -0.208;
 collarMesh.renderOrder = 36;
 bulbGroup.add(collarMesh);
 
-// 3) Smooth internal glass support stem + thin metallic lead wires
+// 3) Smooth internal glass pinch stem + thin metallic lead & center support wires
 const stemMat = new THREE.MeshPhysicalMaterial({
-  color: 0xdccaa4,
-  roughness: 0.15,
-  metalness: 0.1,
+  color: 0xe6d6b8,
+  roughness: 0.12,
+  metalness: 0.05,
   transparent: true,
-  opacity: 0.52,
+  opacity: 0.42,
   depthWrite: false,
 });
-const stemMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.19, 20), stemMat);
+const stemMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.022, 0.175, 24), stemMat);
 stemMesh.position.y = -0.295;
 stemMesh.renderOrder = 37;
 bulbGroup.add(stemMesh);
 
-const leadMat = new THREE.MeshStandardMaterial({ color: 0x8f7c58, metalness: 0.9, roughness: 0.25 });
+const leadMat = new THREE.MeshStandardMaterial({ color: 0x9c8862, metalness: 0.92, roughness: 0.22 });
 for (const side of [-1, 1]) {
   const leadCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(side * 0.011, -0.21, 0),
+    new THREE.Vector3(side * 0.009, -0.215, 0),
     new THREE.Vector3(side * 0.022, -0.34, 0),
     new THREE.Vector3(side * 0.056, -0.425, 0),
   ]);
-  const leadMesh = new THREE.Mesh(new THREE.TubeGeometry(leadCurve, 16, 0.004, 8, false), leadMat);
+  const leadMesh = new THREE.Mesh(new THREE.TubeGeometry(leadCurve, 16, 0.0032, 8, false), leadMat);
   leadMesh.renderOrder = 38;
   bulbGroup.add(leadMesh);
 }
+// Thin center anchor wire supporting the filament arch
+const centerWireCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0, -0.36, 0),
+  new THREE.Vector3(0, -0.452, 0.006),
+]);
+const centerWireMesh = new THREE.Mesh(new THREE.TubeGeometry(centerWireCurve, 8, 0.0022, 6, false), leadMat);
+centerWireMesh.renderOrder = 38;
+bulbGroup.add(centerWireMesh);
 
-// 4) Real glowing double-arch tungsten Edison filament inside the glass
+// 4) Crisp glowing double-arch tungsten Edison filament inside the glass
 const FILAMENT_Y = -0.445;
 const filamentPts = [
   new THREE.Vector3(-0.056, -0.425, 0.002),
-  new THREE.Vector3(-0.062, -0.465, 0.012),
-  new THREE.Vector3(-0.032, -0.492, 0.016),
-  new THREE.Vector3(0.0, -0.452, 0.008),
-  new THREE.Vector3(0.032, -0.492, -0.012),
-  new THREE.Vector3(0.062, -0.465, -0.008),
+  new THREE.Vector3(-0.062, -0.465, 0.010),
+  new THREE.Vector3(-0.032, -0.492, 0.014),
+  new THREE.Vector3(0.0, -0.452, 0.006),
+  new THREE.Vector3(0.032, -0.492, -0.010),
+  new THREE.Vector3(0.062, -0.465, -0.006),
   new THREE.Vector3(0.056, -0.425, -0.002),
 ];
 const filamentCurve = new THREE.CatmullRomCurve3(filamentPts);
 const filamentMat = new THREE.MeshBasicMaterial({
-  color: new THREE.Color(2.4, 2.15, 1.55),
+  color: new THREE.Color(1.9, 1.35, 0.65),
 });
 const filamentMesh = new THREE.Mesh(
-  new THREE.TubeGeometry(filamentCurve, 48, 0.0085, 12, false),
+  new THREE.TubeGeometry(filamentCurve, 64, 0.0048, 12, false),
   filamentMat
 );
 filamentMesh.renderOrder = 39;
 bulbGroup.add(filamentMesh);
 
-// Tiny soft inner tungsten heat scatter sphere (translucent so filament coil reads sharply!)
+// Subtle translucent warm amber inner heat (never washes out the filament!)
 const innerHeatMat = new THREE.SpriteMaterial({
   map: createGlowTexture([
-    [0.0, "rgba(255,250,228,0.88)"],
-    [0.25, "rgba(255,212,126,0.48)"],
-    [0.6, "rgba(255,154,48,0.12)"],
+    [0.0, "rgba(255,204,108,0.44)"],
+    [0.32, "rgba(255,152,48,0.20)"],
+    [0.7, "rgba(255,105,20,0.04)"],
     [1.0, "rgba(0,0,0,0)"],
   ]),
   transparent: true,
@@ -488,23 +496,24 @@ const innerHeatMat = new THREE.SpriteMaterial({
 });
 const innerHeatSprite = new THREE.Sprite(innerHeatMat);
 innerHeatSprite.position.set(0, FILAMENT_Y - 0.005, 0.01);
-innerHeatSprite.scale.set(0.32, 0.34, 1);
+innerHeatSprite.scale.set(0.42, 0.44, 1);
+innerHeatSprite.visible = false;
 innerHeatSprite.renderOrder = 38;
 bulbGroup.add(innerHeatSprite);
 
-// 5) High-resolution Spline-profile pear glass bulb with custom Fresnel GLSL optics
+// 5) High-resolution Spline-profile pear glass bulb (bottom-to-top for outward normals!)
 const bulbSpline = new THREE.SplineCurve([
-  new THREE.Vector2(0.074, -0.205),
-  new THREE.Vector2(0.078, -0.242),
-  new THREE.Vector2(0.095, -0.285),
-  new THREE.Vector2(0.132, -0.332),
-  new THREE.Vector2(0.178, -0.388),
-  new THREE.Vector2(0.202, -0.452),
-  new THREE.Vector2(0.194, -0.518),
-  new THREE.Vector2(0.158, -0.576),
-  new THREE.Vector2(0.098, -0.618),
-  new THREE.Vector2(0.042, -0.638),
   new THREE.Vector2(0.001, -0.644),
+  new THREE.Vector2(0.042, -0.638),
+  new THREE.Vector2(0.098, -0.618),
+  new THREE.Vector2(0.158, -0.576),
+  new THREE.Vector2(0.194, -0.518),
+  new THREE.Vector2(0.202, -0.452),
+  new THREE.Vector2(0.178, -0.388),
+  new THREE.Vector2(0.132, -0.332),
+  new THREE.Vector2(0.095, -0.285),
+  new THREE.Vector2(0.078, -0.242),
+  new THREE.Vector2(0.074, -0.205),
 ]);
 const bulbGeo = new THREE.LatheGeometry(bulbSpline.getPoints(44), 72);
 const bulbGlassMat = new THREE.ShaderMaterial({
@@ -513,7 +522,7 @@ const bulbGlassMat = new THREE.ShaderMaterial({
   side: THREE.FrontSide,
   uniforms: {
     uIll: { value: 0.0 },
-    uLightDir: { value: new THREE.Vector3(-0.45, 0.65, 0.6).normalize() },
+    uLightDir: { value: new THREE.Vector3(-0.52, 0.58, 0.62).normalize() },
   },
   vertexShader: `
     varying vec3 vNormalV;
@@ -537,27 +546,28 @@ const bulbGlassMat = new THREE.ShaderMaterial({
       vec3 N = normalize(vNormalV);
       vec3 V = normalize(vViewPos);
       float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-      float fresnel = pow(1.0 - ndv, 2.35);
+      float fresnel = pow(1.0 - ndv, 2.75);
 
-      // Vertical warmth: hotter amber-cream near lower bulb globe, cooler clear neck at top
       float globeMask = smoothstep(-0.22, -0.42, vLocalPos.y);
-      float neckFade = smoothstep(-0.20, -0.32, vLocalPos.y);
+      float neckFade = smoothstep(-0.21, -0.31, vLocalPos.y);
 
-      // Rich translucent amber-gold interior (does NOT clip flat white across whole bulb!)
-      vec3 coldGlass = vec3(0.28, 0.27, 0.26);
-      vec3 warmCore = vec3(1.0, 0.78, 0.40);
-      vec3 rimGold = vec3(1.18, 0.96, 0.62);
+      // Clearer glass center with rich amber-gold edge refraction
+      vec3 coldGlass = vec3(0.22, 0.24, 0.28);
+      vec3 warmCore = vec3(1.0, 0.72, 0.32);
+      vec3 rimGold = vec3(1.15, 0.90, 0.52);
 
-      vec3 bodyCol = mix(coldGlass * 0.45, warmCore * (0.28 + 0.52 * globeMask), clamp(uIll, 0.0, 1.2));
+      vec3 bodyCol = mix(coldGlass * 0.35, warmCore * (0.18 + 0.42 * globeMask), clamp(uIll, 0.0, 1.2));
 
-      // Crisp curved blown-glass studio specular reflection streaks
+      // Crisp curved studio softbox highlight along upper-left shoulder
       vec3 H = normalize(uLightDir + V);
-      float spec1 = pow(max(dot(N, H), 0.0), 46.0) * 0.85 * neckFade;
-      vec3 H2 = normalize(vec3(0.55, 0.35, 0.75) + V);
-      float spec2 = pow(max(dot(N, H2), 0.0), 28.0) * 0.32 * neckFade;
+      float specSoftbox = smoothstep(0.92, 0.985, max(dot(N, H), 0.0)) * 0.72 * neckFade;
+      float specCore = pow(max(dot(N, H), 0.0), 64.0) * 0.55 * neckFade;
+      // Subtle cool secondary rim catchlight on the right
+      vec3 H2 = normalize(vec3(0.68, 0.25, 0.68) + V);
+      float spec2 = pow(max(dot(N, H2), 0.0), 36.0) * 0.28 * neckFade;
 
-      vec3 col = bodyCol + rimGold * fresnel * (0.22 + uIll * 0.88) + vec3(1.0, 0.96, 0.86) * (spec1 + spec2);
-      float alpha = clamp(0.18 + uIll * (0.22 + 0.22 * globeMask) + fresnel * 0.55 + spec1 * 0.6, 0.0, 0.94);
+      vec3 col = bodyCol + rimGold * fresnel * (0.20 + uIll * 0.92) + vec3(1.0, 0.97, 0.90) * (specSoftbox + specCore) + vec3(0.82, 0.90, 1.0) * spec2;
+      float alpha = clamp(0.11 + uIll * (0.12 + 0.16 * globeMask) + fresnel * 0.62 + specSoftbox * 0.55 + specCore * 0.4, 0.0, 0.92);
 
       gl_FragColor = vec4(col, alpha);
     }
@@ -747,9 +757,9 @@ function animate() {
     rx[i] += vx + ax * dt2;
     ry[i] += vy + ay * dt2;
 
-    // Tactile cursor-brush wake: bends visibly on sweep without running away when stationary
+    // Soft cursor-brush wake: rope bends gently, heavy bulb has realistic inertia
     if (ptrState.active) {
-      const hitR = 0.80;
+      const hitR = 0.68;
       const dx = rx[i] - px;
       const dy = ry[i] - py;
       const dist = Math.hypot(dx, dy);
@@ -757,8 +767,9 @@ function animate() {
         const u = 1 - dist / hitR;
         const s = u * u * (3 - 2 * u);
         if (Math.abs(ptrState.velX) > 0.08) {
-          const clampedVelX = Math.max(-7.0, Math.min(7.0, ptrState.velX));
-          rx[i] += clampedVelX * s * 0.015 * frameScale;
+          const clampedVelX = Math.max(-3.5, Math.min(3.5, ptrState.velX));
+          const massFactor = i >= ROPE_N - 3 ? 0.0018 : 0.0052;
+          rx[i] += clampedVelX * s * massFactor * frameScale;
         }
         if (i >= ROPE_N - 3) targetGlow = Math.max(targetGlow, s * 0.28);
       }
@@ -846,9 +857,9 @@ function animate() {
 
   // Update blown-glass Fresnel shader & crisp tungsten filament glow
   bulbGlassMat.uniforms.uIll.value = ill;
-  const fBoost = 0.25 + ill * 1.95;
-  filamentMat.color.setRGB(fBoost * 1.25, fBoost * 1.06, fBoost * 0.72);
-  innerHeatMat.opacity = Math.max(0, (ill - 0.04) * 0.88);
+  const fBoost = 0.25 + ill * 1.85;
+  filamentMat.color.setRGB(fBoost * 1.40, fBoost * 0.96, fBoost * 0.48);
+  innerHeatMat.opacity = Math.max(0, (ill - 0.04) * 0.52);
   coronaMat.opacity = Math.max(0, (ill - 0.06) * 0.68);
   outerGlowMat.opacity = Math.max(0, (ill - 0.08) * 0.42);
   wallGlowSprite.position.set(filWorld.x, filWorld.y, -0.19);

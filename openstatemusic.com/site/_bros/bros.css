@@ -18,6 +18,17 @@ html, body, #main, [data-framer-root], .framer-vfvCZ, #orch-intro-section, #orch
   background-color: #06080e !important;
   color: #f0ece3 !important;
 }
+/* Apply the hero's bluish-black tone consistently across all dark sections (preserving the light/white section) */
+#Album, #footer, #the-artist, .framer-w9GQE, .framer-w9GQE.framer-vg5yr3,
+.framer-vfvCZ [style*="background-color:rgb(0, 0, 0)"],
+.framer-vfvCZ [style*="background-color: rgb(0, 0, 0)"],
+.framer-vfvCZ [style*="background-color:rgb(10, 10, 10)"],
+.framer-vfvCZ [style*="background-color: rgb(10, 10, 10)"],
+.framer-vfvCZ [style*="background:rgb(0, 0, 0)"],
+.framer-vfvCZ [style*="background: rgb(0, 0, 0)"] {
+  background-color: #06080e !important;
+  background-image: radial-gradient(ellipse 75% 60% at 50% 45%, rgba(16, 34, 68, 0.36) 0%, rgba(6, 8, 14, 0) 75%) !important;
+}
 ::selection { background: rgba(74, 140, 232, 0.35); color: #f0ece3; }
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: #06080e; }
@@ -51,7 +62,8 @@ html, body, #main, [data-framer-root], .framer-vfvCZ, #orch-intro-section, #orch
   fill: #06080e !important;
 }
 .framer-3c5uib, .framer-1u8ycco, [data-framer-name="Upcoming Shows"], [data-framer-name="About"] {
-  background-color: #0b0f1a !important;
+  background-color: #06080e !important;
+  background-image: radial-gradient(ellipse 75% 60% at 50% 45%, rgba(16, 34, 68, 0.34) 0%, rgba(6, 8, 14, 0) 75%) !important;
 }
 .framer-vfvCZ [style*="background-color: rgb(255, 255, 255)"],
 .framer-vfvCZ [style*="background-color:rgb(255, 255, 255)"] {
@@ -115,32 +127,24 @@ html, body, #main, [data-framer-root], .framer-vfvCZ, #orch-intro-section, #orch
   max-width: 100% !important;
 }
 .framer-3c5uib .framer-1tlk7z3 {
-  gap: 24px !important;
+  gap: 28px !important;
 }
 .framer-3c5uib .framer-1aokqfk h2,
 .framer-3c5uib .framer-1aokqfk h2 * {
-  font-size: clamp(40px, 3.8vw, 58px) !important;
+  font-size: clamp(38px, 3.6vw, 54px) !important;
   line-height: 1.06 !important;
 }
 #bros-about-para {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 680px;
-}
-#bros-about-para .bap-lead {
-  font-family: "Inter", sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: #f0ece3;
-  margin: 0;
+  max-width: 600px;
 }
 #bros-about-para .bap-body {
   font-family: "Inter", sans-serif;
   font-size: 15px;
   line-height: 1.6;
-  color: #8a99b0;
+  color: #b8c2d4;
   margin: 0;
 }
 #bros-about-para .bap-link {
@@ -163,18 +167,23 @@ html, body, #main, [data-framer-root], .framer-vfvCZ, #orch-intro-section, #orch
 .framer-3c5uib .framer-1tlk7z3 > div:last-child {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  row-gap: 16px !important;
-  column-gap: 32px !important;
+  row-gap: 14px !important;
+  column-gap: 28px !important;
   align-items: stretch !important;
-  margin-top: 6px !important;
+  margin-top: 4px !important;
 }
 .framer-3c5uib .framer-1tlk7z3 > div:last-child > div {
-  padding-bottom: 14px !important;
+  padding-bottom: 12px !important;
   width: 100% !important;
   height: 100% !important;
   display: flex !important;
   align-items: center !important;
   box-sizing: border-box !important;
+}
+.framer-3c5uib .framer-1tlk7z3 > div:last-child p {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.04em !important;
 }
 .framer-3c5uib .framer-1aokqfk * {
   opacity: 1 !important;
