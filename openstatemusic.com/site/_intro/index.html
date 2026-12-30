@@ -328,8 +328,8 @@ function createBraidedCordTextures() {
 
 const cordTextures = createBraidedCordTextures();
 
-// Woven vintage cloth cord built with 16 vertical segments for subtle natural whip flex
-const cordGeo = new THREE.CylinderGeometry(0.019, 0.019, CORD_LENGTH, 20, 16, false);
+// Woven vintage cloth cord built with 36 vertical segments for silky flexible rope bend
+const cordGeo = new THREE.CylinderGeometry(0.019, 0.019, CORD_LENGTH, 20, 36, false);
 cordGeo.translate(0, -CORD_LENGTH / 2, 0);
 // Store rest X positions so subtle mid-cord flex keeps both endpoints locked at (0,0) and (0,-L)
 const cordPosAttr = cordGeo.attributes.position;
@@ -614,10 +614,26 @@ const socketLight = new THREE.PointLight(0xffd896, 0, 3.8, 1.75);
 scene.add(socketLight);
 
 // ---------------------------------------------------------------------------
-// Autonomous pendulum motion (hover effect disabled for now)
+// 20-node Verlet rope physics + interactive cursor-push bend & bulb inertia
 // ---------------------------------------------------------------------------
 let isPaused = false;
 let readyPosted = false;
+
+const ptrState = { active: false, nx: 0, ny: 0, prevX: 0, prevY: 0, velX: 0 };
+const ROPE_N = 20;
+const SEG_LEN = CORD_LENGTH / (ROPE_N - 1);
+const rx = new Float32Array(ROPE_N);
+const ry = new Float32Array(ROPE_N);
+const rOldX = new Float32Array(ROPE_N);
+const rOldY = new Float32Array(ROPE_N);
+for (let i = 0; i < ROPE_N; i++) {
+  rx[i] = 0;
+  ry[i] = PIVOT_Y - i * SEG_LEN;
+  rOldX[i] = rx[i];
+  rOldY[i] = ry[i];
+}
+let bulbRotSmooth = 0;
+let hoverGlow = 0;
 
 const filWorld = new THREE.Vector3();
 const sockWorld = new THREE.Vector3();
@@ -625,10 +641,23 @@ const clock = new THREE.Clock();
 
 window.addEventListener("message", (ev) => {
   const d = ev.data;
-  if (d && typeof d === "object" && d.type === "orch-pause") {
+  if (!d || typeof d !== "object") return;
+  if (d.type === "orch-pause") {
     isPaused = !!d.paused;
+  } else if (d.type === "bros-pointer") {
+    ptrState.active = true;
+    ptrState.nx = d.nx;
+    ptrState.ny = d.ny;
+  } else if (d.type === "bros-pointer-leave") {
+    ptrState.active = false;
   }
 });
+window.addEventListener("mousemove", (e) => {
+  ptrState.active = true;
+  ptrState.nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+  ptrState.ny = -(e.clientY / Math.max(window.innerHeight, 1)) * 2 + 1;
+}, { passive: true });
+window.addEventListener("mouseleave", () => { ptrState.active = false; });
 
 // ---------------------------------------------------------------------------
 // Responsive camera framing
@@ -676,33 +705,128 @@ function animate() {
     clock.getDelta();
     return;
   }
-  clock.getDelta();
+  const dt = Math.min(clock.getDelta(), 0.033) || 0.016;
   const rawT = clock.elapsedTime;
   const t = sceneStartTime !== null ? Math.max(0, rawT - sceneStartTime) : 0;
 
-  // True rigid-pivot gravity pendulum swing (cord + ferrule + socket + bulb move AS ONE!)
-  // Positive rotation.z rotates (0, -L, 0) to (+L*sin θ, -L*cos θ, 0) -> RIGHT (+X)
-  const omega = 1.15;
-  const phase = t * omega - 0.65;
-  const swingAngle = Math.sin(phase) * 0.40;
-  const angularVel = Math.cos(phase); // peaks at bottom center, zero at turnaround peaks
-
   const dropEase = 1 - Math.pow(1 - Math.min(t / 1.0, 1.0), 3);
-  pendulumPivot.position.y = PIVOT_Y + (1 - dropEase) * 0.85;
-  pendulumPivot.rotation.z = swingAngle;
+  const anchorY = PIVOT_Y;
+  pendulumPivot.position.set(0, (1 - dropEase) * 0.85, 0);
+  pendulumPivot.rotation.z = 0;
 
-  // Subtle realistic mid-cord fabric bow/whip trailing angular velocity
-  // Both endpoints (frac=0 top pivot, frac=1 brass ferrule) remain STRICTLY pinned at x=0!
-  const bowAmp = -angularVel * 0.055;
-  for (let i = 0; i < cordPosAttr.count; i++) {
-    const f = cordFrac[i];
-    const curveOffset = Math.sin(f * Math.PI) * bowAmp;
-    cordPosAttr.setX(i, cordRestX[i] + curveOffset);
+  // Unproject pointer onto z = 0.2 plane (adjusted for drop-in offset)
+  let px = 999, py = 999;
+  if (ptrState.active) {
+    const vTan = Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5);
+    const zDist = Math.max(1, camera.position.z - 0.2);
+    px = ptrState.nx * zDist * vTan * camera.aspect;
+    py = ptrState.ny * zDist * vTan - pendulumPivot.position.y;
+    ptrState.velX = (px - ptrState.prevX) / dt;
+    ptrState.prevX = px;
+    ptrState.prevY = py;
+  }
+
+  // 1. Verlet integration (gravity + living ambient breeze + tactile cursor-brush bend)
+  const damping = 0.982;
+  const dt2 = dt * dt;
+  const frameScale = dt * 60;
+  let targetGlow = 0;
+
+  for (let i = 1; i < ROPE_N; i++) {
+    const vx = (rx[i] - rOldX[i]) * damping;
+    const vy = (ry[i] - rOldY[i]) * damping;
+    rOldX[i] = rx[i];
+    rOldY[i] = ry[i];
+
+    // Weight concentrates at the bulb (bottom node) + gentle wave breeze for natural flex
+    const f = i / (ROPE_N - 1);
+    const breeze = Math.sin(t * 1.15 - 0.65 - f * 0.55) * 2.55;
+    const ax = breeze * (0.28 + 1.15 * f * f);
+    const ay = -19.0;
+
+    rx[i] += vx + ax * dt2;
+    ry[i] += vy + ay * dt2;
+
+    // Tactile cursor-brush wake: bends visibly on sweep without running away when stationary
+    if (ptrState.active) {
+      const hitR = 0.80;
+      const dx = rx[i] - px;
+      const dy = ry[i] - py;
+      const dist = Math.hypot(dx, dy);
+      if (dist < hitR) {
+        const u = 1 - dist / hitR;
+        const s = u * u * (3 - 2 * u);
+        if (Math.abs(ptrState.velX) > 0.08) {
+          const clampedVelX = Math.max(-7.0, Math.min(7.0, ptrState.velX));
+          rx[i] += clampedVelX * s * 0.015 * frameScale;
+        }
+        if (i >= ROPE_N - 3) targetGlow = Math.max(targetGlow, s * 0.28);
+      }
+    }
+  }
+
+  // 2. Distance constraints + subtle bending stiffness (16 iterations)
+  for (let iter = 0; iter < 16; iter++) {
+    rx[0] = 0;
+    ry[0] = anchorY;
+    for (let i = 1; i < ROPE_N - 1; i++) {
+      rx[i] += 0.055 * ((rx[i - 1] + rx[i + 1]) * 0.5 - rx[i]);
+    }
+    for (let i = 0; i < ROPE_N - 1; i++) {
+      const dx = rx[i + 1] - rx[i];
+      const dy = ry[i + 1] - ry[i];
+      const d = Math.hypot(dx, dy) || 0.0001;
+      const diff = (d - SEG_LEN) / d;
+      if (i === 0) {
+        rx[i + 1] -= dx * diff;
+        ry[i + 1] -= dy * diff;
+      } else {
+        // Bottom bulb node is heavier (0.25 vs 0.5) so rope bends naturally above it
+        const w1 = 0.5;
+        const w2 = i + 1 === ROPE_N - 1 ? 0.22 : 0.5;
+        const wSum = w1 + w2;
+        rx[i] += dx * diff * (w1 / wSum);
+        ry[i] += dy * diff * (w1 / wSum);
+        rx[i + 1] -= dx * diff * (w2 / wSum);
+        ry[i + 1] -= dy * diff * (w2 / wSum);
+      }
+      if (ry[i + 1] > ry[i]) ry[i + 1] = ry[i] - 0.01;
+    }
+  }
+
+  // 3. Deform 3D braided cord mesh smoothly along Verlet chain
+  for (let v = 0; v < cordPosAttr.count; v++) {
+    const f = cordFrac[v];
+    const pos = f * (ROPE_N - 1);
+    const idx0 = Math.min(ROPE_N - 2, Math.floor(pos));
+    const frac = pos - idx0;
+    const cx = rx[idx0] + (rx[idx0 + 1] - rx[idx0]) * frac;
+    const cy = ry[idx0] + (ry[idx0 + 1] - ry[idx0]) * frac;
+
+    const pA = Math.max(0, idx0 - 1);
+    const pB = Math.min(ROPE_N - 1, idx0 + 2);
+    const tx = rx[pB] - rx[pA];
+    const ty = ry[pB] - ry[pA];
+    const tLen = Math.hypot(tx, ty) || 1;
+    // Perpendicular normal in XY plane
+    const normX = -ty / tLen;
+    const normY = tx / tLen;
+
+    const restX = cordRestX[v];
+    cordPosAttr.setXY(v, cx + normX * restX, cy + normY * restX);
   }
   cordPosAttr.needsUpdate = true;
 
-  // Subtle natural secondary bulb lag right inside the cord joint (max ±2.4°, zero kink!)
-  bulbGroup.rotation.z = -angularVel * 0.042;
+  // 4. Mount bulb at exact bottom node & smoothly track rope tangent
+  const last = ROPE_N - 1;
+  bulbGroup.position.set(rx[last], ry[last], 0);
+  const segDx = rx[last] - rx[last - 3];
+  const segDy = ry[last] - ry[last - 3];
+  const targetRot = Math.atan2(segDx, -segDy);
+  bulbRotSmooth += (targetRot - bulbRotSmooth) * Math.min(1, dt * 12);
+  bulbGroup.rotation.z = bulbRotSmooth;
+
+  hoverGlow += (targetGlow - hoverGlow) * Math.min(1, dt * 6);
   pendulumPivot.updateMatrixWorld(true);
 
   // Exact world-space filament & socket positions locked 100% to the rotated bulb
@@ -712,7 +836,7 @@ function animate() {
   sockWorld.set(0, -0.14, 0.22);
   bulbGroup.localToWorld(sockWorld);
 
-  const ill = getIgnition(t);
+  const ill = getIgnition(t) + hoverGlow;
 
   keyLight.position.set(filWorld.x, filWorld.y + 0.04, 0.88);
   keyLight.intensity = ill * 9.8;
