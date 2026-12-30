@@ -68,7 +68,7 @@
     // Smooth 512x512 dithered radial glow texture (zero 8-bit dark banding)
     // ---------------------------------------------------------------------------
     function createGlowTexture(stops) {
-      const size = 512;
+      const size = 256;
       const c = document.createElement("canvas");
       c.width = size;
       c.height = size;
@@ -77,18 +77,6 @@
       for (const [offset, color] of stops) g.addColorStop(offset, color);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, size, size);
-      // Subtle +/- 0.5 LSB dither prevents circular color banding on obsidian walls
-      const imgData = ctx.getImageData(0, 0, size, size);
-      const d = imgData.data;
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i + 3] > 2) {
-          const n = (Math.random() - 0.5) * 1.4;
-          d[i] = Math.min(255, Math.max(0, d[i] + n));
-          d[i + 1] = Math.min(255, Math.max(0, d[i + 1] + n));
-          d[i + 2] = Math.min(255, Math.max(0, d[i + 2] + n));
-        }
-      }
-      ctx.putImageData(imgData, 0, 0);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -107,11 +95,15 @@
     const SLICE_COUNT = 6; // lightweight depth stack (big FPS win over 28 PBR layers)
 
     let assetsReady = false;
-    let sceneStartTime = null;
+    let simTime = 0;
     const manager = new THREE.LoadingManager();
     manager.onLoad = () => {
-      assetsReady = true;
-      if (sceneStartTime === null) sceneStartTime = clock.elapsedTime;
+      // Pre-compile all WebGL shaders before frame 1 of the drop-in animation
+      renderer.compile(scene, camera);
+      requestAnimationFrame(() => {
+        clock.getDelta();
+        assetsReady = true;
+      });
     };
 
     const texLoader = new THREE.TextureLoader(manager);
@@ -715,13 +707,13 @@
     // Animation loop
     // ---------------------------------------------------------------------------
     function animate() {
-      if (isPaused) {
+      if (isPaused || !assetsReady) {
         clock.getDelta();
         return;
       }
-      const dt = Math.min(clock.getDelta(), 0.033) || 0.016;
-      const rawT = clock.elapsedTime;
-      const t = sceneStartTime !== null ? Math.max(0, rawT - sceneStartTime) : 0;
+      const dt = Math.min(clock.getDelta(), 0.024) || 0.016;
+      simTime += dt;
+      const t = simTime;
 
       const dropEase = 1 - Math.pow(1 - Math.min(t / 1.0, 1.0), 3);
       const anchorY = PIVOT_Y;
@@ -775,7 +767,10 @@
           const massFactor = i >= ROPE_N - 3 ? 0.0032 : 0.015;
           rx[i] += clampedVelX * s * massFactor * frameScale;
         }
+        if (i >= ROPE_N - 3) targetGlow = Math.max(targetGlow, s * 0.28);
       }
+    }
+  }
 
   // 2. Distance constraints + subtle bending stiffness (16 iterations)
   for (let iter = 0; iter < 16; iter++) {
@@ -802,8 +797,11 @@
         rx[i + 1] -= dx * diff * (w2 / wSum);
         ry[i + 1] -= dy * diff * (w2 / wSum);
       }
+      if (ry[i + 1] > ry[i]) ry[i + 1] = ry[i] - 0.01;
+    }
+  }
 
-      // 3. Deform 3D braided cord mesh smoothly along Verlet chain
+  // 3. Deform 3D braided cord mesh smoothly along Verlet chain
       for (let v = 0; v < cordPosAttr.count; v++) {
         const f = cordFrac[v];
         const pos = f * (ROPE_N - 1);
